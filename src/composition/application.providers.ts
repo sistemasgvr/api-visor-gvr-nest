@@ -57,11 +57,19 @@ import { EliminarExcepcionCalendarioUseCase } from '../application/use-cases/pla
 import { PublicarVersionCalendarioUseCase } from '../application/use-cases/planificacion/calendarios/publicar-version-calendario.use-case';
 import { CambiarEstadoCalendarioUseCase } from '../application/use-cases/planificacion/calendarios/cambiar-estado-calendario.use-case';
 import { ObtenerDisponibilidadCalendarioUseCase } from '../application/use-cases/planificacion/calendarios/obtener-disponibilidad-calendario.use-case';
-import { CONTROL_ASISTENCIA_REPOSITORY } from '../domain/repositories/control-asistencia.repository.interface';
-import { ObtenerEstadoAsistenciaUseCase } from '../application/use-cases/control-asistencia/obtener-estado-asistencia.use-case';
-import { MarcarAsistenciaUseCase } from '../application/use-cases/control-asistencia/marcar-asistencia.use-case';
-import { ListarAsistenciaMesUseCase } from '../application/use-cases/control-asistencia/listar-asistencia-mes.use-case';
-import { ExportarAsistenciaPdfUseCase } from '../application/use-cases/control-asistencia/exportar-asistencia-pdf.use-case';
+import { ASISTENCIA_REPOSITORY } from '../domain/repositories/asistencia.repository.interface';
+import { ObtenerEstadoAsistenciaUseCase } from '../application/use-cases/asistencia/obtener-estado-asistencia.use-case';
+import { MarcarAsistenciaUseCase } from '../application/use-cases/asistencia/marcar-asistencia.use-case';
+import { HabilitarTurnoUseCase } from '../application/use-cases/asistencia/habilitar-turno.use-case';
+import { MarcarTurnoExtemporaneoUseCase } from '../application/use-cases/asistencia/marcar-turno-extemporaneo.use-case';
+import { AutorizarExtrasUseCase } from '../application/use-cases/asistencia/autorizar-extras.use-case';
+import { ObtenerTurnosCalendarioUseCase } from '../application/use-cases/asistencia/obtener-turnos-calendario.use-case';
+import { GuardarTurnosDiaUseCase } from '../application/use-cases/asistencia/guardar-turnos-dia.use-case';
+import { ListarAsistenciaPeriodoUseCase } from '../application/use-cases/asistencia/listar-asistencia-periodo.use-case';
+import { ExportarAsistenciaPdfUseCase } from '../application/use-cases/asistencia/exportar-asistencia-pdf.use-case';
+import { ListarTrabajadoresAsistenciaUseCase } from '../application/use-cases/asistencia/listar-trabajadores-asistencia.use-case';
+import { ResumenAsistenciaUseCase } from '../application/use-cases/asistencia/resumen-asistencia.use-case';
+import { CerrarDiaAsistenciaUseCase } from '../application/use-cases/asistencia/cerrar-dia-asistencia.use-case';
 import { REPORTE_ASISTENCIA_PDF } from '../application/ports/reporte-asistencia-pdf.port';
 import type { FactoryProvider, InjectionToken, Type } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -597,12 +605,20 @@ const dependencies = new Map<Type<any>, InjectionToken[]>([
     DocumentAccessService,
     [DOCUMENT_ACCESS_READER, DOCUMENT_HIERARCHY, AuthorizationService],
   ],
-  [ObtenerEstadoAsistenciaUseCase, [CONTROL_ASISTENCIA_REPOSITORY]],
-  [MarcarAsistenciaUseCase, [CONTROL_ASISTENCIA_REPOSITORY]],
-  [ListarAsistenciaMesUseCase, [CONTROL_ASISTENCIA_REPOSITORY]],
+  [ObtenerEstadoAsistenciaUseCase, [ASISTENCIA_REPOSITORY]],
+  [MarcarAsistenciaUseCase, [ASISTENCIA_REPOSITORY]],
+  [HabilitarTurnoUseCase, [ASISTENCIA_REPOSITORY]],
+  [MarcarTurnoExtemporaneoUseCase, [ASISTENCIA_REPOSITORY]],
+  [AutorizarExtrasUseCase, [ASISTENCIA_REPOSITORY]],
+  [ObtenerTurnosCalendarioUseCase, [ASISTENCIA_REPOSITORY]],
+  [GuardarTurnosDiaUseCase, [ASISTENCIA_REPOSITORY]],
+  [ListarAsistenciaPeriodoUseCase, [ASISTENCIA_REPOSITORY]],
+  [ListarTrabajadoresAsistenciaUseCase, [ASISTENCIA_REPOSITORY]],
+  [ResumenAsistenciaUseCase, [ASISTENCIA_REPOSITORY]],
+  [CerrarDiaAsistenciaUseCase, [ASISTENCIA_REPOSITORY]],
   [
     ExportarAsistenciaPdfUseCase,
-    [CONTROL_ASISTENCIA_REPOSITORY, REPORTE_ASISTENCIA_PDF],
+    [ASISTENCIA_REPOSITORY, REPORTE_ASISTENCIA_PDF],
   ],
   [ListarFeriadosUseCase, [CALENDARIOS_REPOSITORY]],
   [ObtenerFeriadoUseCase, [CALENDARIOS_REPOSITORY]],

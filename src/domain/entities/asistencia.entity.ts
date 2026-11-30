@@ -1,85 +1,98 @@
-/** Tipos del JSON que devuelven las funciones con_* de control de asistencia (nombres en minúsculas). */
-export type TipoMarcaAsistencia =
-  | 'ingreso'
-  | 'salida_refrigerio'
-  | 'retorno_refrigerio'
-  | 'salida';
+/** Tipos del JSON que devuelven las funciones asis_* del módulo asistencia (nombres en minúsculas). */
+export type TipoMarcaAsistencia = 'ingreso' | 'salida';
 
 export const TIPOS_MARCA_ASISTENCIA: readonly TipoMarcaAsistencia[] = [
   'ingreso',
-  'salida_refrigerio',
-  'retorno_refrigerio',
   'salida',
 ];
+
+export type EstadoTurnoAsistencia =
+  | 'pendiente'
+  | 'disponible'
+  | 'en_curso'
+  | 'completo'
+  | 'incompleto';
 
 export type EstadoDiaAsistencia =
   | 'no_laborable'
   | 'futuro'
   | 'pendiente'
-  | 'sin_registro'
-  | 'sin_salida'
   | 'en_curso'
-  | 'tardanza'
-  | 'completo';
+  | 'incompleto'
+  | 'completo'
+  | 'tardanza';
 
-export interface HorarioAsistencia {
-  entrada: string | null;
-  salida: string | null;
+/** Un turno del día con la foto de su horario y sus marcas. */
+export interface TurnoAsistencia {
+  idturnoasistencia: number | null;
+  orden: number;
+  nombre: string;
+  horaentrada: string;
+  horasalida: string;
   minutosrefrigerio: number;
+  minutostolerancia: number;
   minutosefectivos: number;
-}
-
-export interface MarcasAsistencia {
+  truncado: boolean;
   ingreso: string | null;
-  salidarefrigerio: string | null;
-  retornorefrigerio: string | null;
   salida: string | null;
-  salidamarcada: string | null;
-  salidacalculada: boolean;
-  motivoregistro: string | null;
+  salidaanticipada: boolean;
+  salidafuera: boolean;
+  extemporaneo: boolean;
+  habilitado: boolean;
+  habilitadopor: string | null;
+  motivohabilitacion: string | null;
+  tardanzarecuperada: boolean;
+  completado: boolean;
+  minutoslaborados: number;
+  minutostardanza: number;
+  minutosextras: number;
+  /** Cerrado por el cron de cierre del día. */
+  incompleto: boolean;
+  motivoincompleto: 'sin_ingreso' | 'sin_salida' | null;
+  observaciones: string | null;
+  puedeingreso: boolean;
+  puedesalida: boolean;
+  puedehabilitar: boolean;
+  estado: EstadoTurnoAsistencia;
 }
 
-/** Estado del propio colaborador: qué día registra y qué marca corresponde. */
+export interface DiaAsistencia {
+  fecha: string;
+  diasemana: number;
+  eshoy: boolean;
+  tienecalendario: boolean;
+  laborable: boolean;
+  esferiado: boolean;
+  nombreferiado: string | null;
+  turnos: TurnoAsistencia[];
+  programados: number;
+  completados: number;
+  minutosregistrados: number;
+  minutostardanza: number;
+  minutosextras: number;
+  siguiente: { orden: number; tipo: TipoMarcaAsistencia } | null;
+  puedemarcar: boolean;
+  puedehabilitar: boolean;
+  horasextrasautorizadas: boolean;
+  minutosextrasautorizados: number | null;
+  observaciones: string | null;
+  estado: EstadoDiaAsistencia;
+  /** Aviso del marcado (por ejemplo, salida sin autorización de horas extras). */
+  aviso?: string | null;
+  /** Nombre de quien re-habilitó el turno (respuesta de la re-habilitación). */
+  habilitadopor?: string | null;
+}
+
+/** Estado de hoy del propio colaborador. */
 export interface EstadoAsistencia {
   habilitado: boolean;
   servidor: { fecha: string; hora: string };
   trabajador: { id: number; nombrecompleto: string };
-  bloqueohoy: boolean;
-  dia: {
-    fecha: string;
-    eshoy: boolean;
-    diaanterior: boolean;
-    tienecalendario: boolean;
-    laborable: boolean;
-    esferiado: boolean;
-    nombreferiado: string | null;
-    horario: HorarioAsistencia | null;
-    marcas: MarcasAsistencia;
-    opciones: TipoMarcaAsistencia[];
-    ingresodisponibledesde: string | null;
-    requieremotivo: boolean;
-    horasextrasautorizadas: boolean;
-  };
+  dia: DiaAsistencia;
 }
 
-export interface DiaAsistencia extends MarcasAsistencia {
-  fecha: string;
-  diasemana: number;
-  laborable: boolean;
-  esferiado: boolean;
-  nombreferiado: string | null;
-  programado: HorarioAsistencia | null;
-  observaciones: string | null;
-  horasextrasautorizadas: boolean;
-  minutoslaborados: number;
-  minutosrefrigerio: number | null;
-  refrigerioexcedido: boolean;
-  minutostardanza: number;
-  minutosextras: number;
-  estado: EstadoDiaAsistencia;
-}
-
-export interface AsistenciaMes {
+/** Asistencia de un colaborador en un rango de fechas (máximo 31 días). */
+export interface AsistenciaPeriodo {
   trabajador: {
     id: number;
     nombres: string;
@@ -91,21 +104,138 @@ export interface AsistenciaMes {
     area: string | null;
     cargo: string | null;
     registraasistencia: boolean;
+    idcalendario: number | null;
+    calendario: string | null;
     empresa: {
       razonsocial: string | null;
       ruc: string | null;
       direccion: string | null;
     };
   };
-  periodo: { anio: number; mes: number; desde: string; hasta: string };
+  periodo: {
+    desde: string;
+    hasta: string;
+    /** Año y mes de la fecha inicial. */
+    anio: number;
+    mes: number;
+    /** true si el rango cubre un mes calendario completo. */
+    mescompleto: boolean;
+  };
   dias: DiaAsistencia[];
+  totales: TotalesAsistencia;
+}
+
+export interface TotalesAsistencia {
+  diaslaborables: number;
+  diaslaborados: number;
+  turnosprogramados: number;
+  turnoscompletados: number;
+  diassincompletos: number;
+  minutoslaborados: number;
+  minutosextras: number;
+  minutostardanza: number;
+  diastardanza: number;
+  diasconextras: number;
+}
+
+/** Fila del tablero de supervisión: un colaborador con sus totales del rango. */
+export interface ResumenAsistenciaItem {
+  trabajador: {
+    id: number;
+    nombrecompleto: string;
+    nrodocumento: string | null;
+    cargo: string | null;
+    area: string | null;
+    calendario: string | null;
+  };
+  /** Turnos de referencia (hoy o el primer día laborable del rango), p. ej. "08:00–12:00 · 13:00–17:00". */
+  horario: string | null;
+  turnosdia: number;
+  hoy: {
+    laborable: boolean;
+    programados: number;
+    completados: number;
+    estado: string;
+  };
+  totales: TotalesAsistencia;
+}
+
+export interface ResumenAsistencia {
+  periodo: { desde: string; hasta: string };
+  /** Colaboradores dentro del alcance (para paginar). */
+  total: number;
+  items: ResumenAsistenciaItem[];
   totales: {
-    diaslaborables: number;
-    diaslaborados: number;
-    diassinsalida: number;
+    colaboradores: number;
+    turnosprogramados: number;
+    turnoscompletados: number;
     minutoslaborados: number;
     minutosextras: number;
     minutostardanza: number;
-    diastardanza: number;
+    diassincompletos: number;
+    colaboradoresconincompletos: number;
+    colaboradorescontardanza: number;
+    colaboradoresconextras: number;
   };
+  hoy: {
+    fecha: string;
+    programados: number;
+    presentes: number;
+    completos: number;
+    sinmarcar: number;
+  };
+}
+
+/** Turno configurado en el calendario (asisturno). */
+export interface TurnoCalendario {
+  id: number;
+  orden: number;
+  nombre: string;
+  horaentrada: string;
+  horasalida: string;
+  minutosrefrigerio: number;
+  minutostolerancia: number;
+  minutosefectivos: number;
+}
+
+export interface TurnosCalendario {
+  idcalendario: number;
+  idversion: number | null;
+  /** false: no hay versión publicada y la configuración no se puede guardar. */
+  publicada: boolean;
+  dias: {
+    diasemana: number;
+    laborable: boolean;
+    horaentrada: string | null;
+    horasalida: string | null;
+    minutosrefrigerio: number;
+    minutosefectivos: number;
+    turnos: TurnoCalendario[];
+  }[];
+}
+
+/** Turno a guardar: el orden es su posición en el arreglo. */
+export interface TurnoDiaEntrada {
+  nombre: string;
+  horaentrada: string;
+  horasalida: string;
+  minutosrefrigerio: number;
+  minutostolerancia: number;
+}
+
+/** Resumen del cron de cierre del día. */
+export interface CierreDiaAsistencia {
+  fecha: string;
+  trabajadores: number;
+  turnoscerrados: number;
+  siningreso: number;
+  sinsalida: number;
+}
+
+/** Colaborador que registra asistencia, para el selector de supervisión. */
+export interface TrabajadorAsistencia {
+  idtrabajador: number;
+  nombres: string | null;
+  apellidos: string | null;
+  nombrecompleto: string | null;
 }

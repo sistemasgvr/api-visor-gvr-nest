@@ -1,23 +1,23 @@
-import type { IControlAsistenciaRepository } from '../../../domain/repositories/control-asistencia.repository.interface';
+import type { IAsistenciaRepository } from '../../../domain/repositories/asistencia.repository.interface';
 import type { ReporteAsistenciaPdfPort } from '../../ports/reporte-asistencia-pdf.port';
 
 export class ExportarAsistenciaPdfUseCase {
   constructor(
-    private readonly repository: IControlAsistenciaRepository,
+    private readonly repository: IAsistenciaRepository,
     private readonly reporte: ReporteAsistenciaPdfPort,
   ) {}
 
   async execute(
     idUsuario: number,
     idTrabajador: number | null,
-    anio: number,
-    mes: number,
+    desde: string,
+    hasta: string,
   ) {
-    const asistencia = await this.repository.listarMes(
+    const asistencia = await this.repository.listarPeriodo(
       idUsuario,
       idTrabajador,
-      anio,
-      mes,
+      desde,
+      hasta,
     );
     return this.reporte.generar(asistencia);
   }

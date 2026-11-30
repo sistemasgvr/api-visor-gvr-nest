@@ -1,31 +1,65 @@
 import type {
-  AsistenciaMes,
+  AsistenciaPeriodo,
   DiaAsistencia,
+  EstadoDiaAsistencia,
+  TurnoAsistencia,
 } from '../../../domain/entities/asistencia.entity';
 
 /**
- * Adapta la asistencia mensual a los datos de la plantilla control-asistencia-report.
+ * Adapta la asistencia mensual por turnos a los datos de la plantilla asistencia-report.
  * Función pura: sin consultas ni zona horaria del servidor (las fechas llegan como YYYY-MM-DD).
  */
 
-const DIAS = ['LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES', 'SÁBADO', 'DOMINGO'];
+const DIAS = [
+  'LUNES',
+  'MARTES',
+  'MIÉRCOLES',
+  'JUEVES',
+  'VIERNES',
+  'SÁBADO',
+  'DOMINGO',
+];
 const DIAS_CORTOS = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
 const MESES = [
-  'ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO',
-  'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE',
+  'ENERO',
+  'FEBRERO',
+  'MARZO',
+  'ABRIL',
+  'MAYO',
+  'JUNIO',
+  'JULIO',
+  'AGOSTO',
+  'SEPTIEMBRE',
+  'OCTUBRE',
+  'NOVIEMBRE',
+  'DICIEMBRE',
 ];
+const ESTADOS: Record<EstadoDiaAsistencia, string> = {
+  no_laborable: 'No laborable',
+  futuro: 'Por venir',
+  pendiente: 'Pendiente',
+  en_curso: 'En curso',
+  incompleto: 'Incompleto',
+  completo: 'Completo',
+  tardanza: 'Con tardanza',
+};
+const VACIO = '—';
+
+export interface CeldaTurnoReporte {
+  ingreso: string;
+  salida: string;
+}
 
 export interface FilaReporteAsistencia {
   numero: number;
   fecha: string;
   dia: string;
-  ingreso: string;
-  salidaRefrigerio: string;
-  retornoRefrigerio: string;
-  salida: string;
+  turnos: CeldaTurnoReporte[];
+  completados: string;
   horasLaboradas: string;
   horasExtras: string;
   tardanza: string;
+  estado: string;
   observaciones: string;
   resaltar: boolean;
 }
@@ -34,6 +68,7 @@ export interface DatosReporteAsistencia {
   [clave: string]: unknown;
   titulo: string;
   periodo: string;
+  etiquetaPeriodo: string;
   mesAnio: string;
   razonSocial: string;
   ruc: string;
@@ -43,14 +78,20 @@ export interface DatosReporteAsistencia {
   documento: string;
   cargoArea: string;
   horarioBase: string;
+  cabeceraTurnos: string[];
+  colspanTurnos: number;
+  colspanTotal: number;
+  colspanTextoTotal: number;
   filas: FilaReporteAsistencia[];
   sinFilas: boolean;
   totalTexto: string;
+  totalCompletados: string;
   totalHoras: string;
   totalExtras: string;
   totalTardanza: string;
   feriados: string;
-  hayAjustes: boolean;
+  hayRecuperadas: boolean;
+  hayCierres: boolean;
   generado: string;
 }
 
@@ -68,29 +109,44 @@ export function horasMinutos(minutos: number): string {
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
 
-function textoRefrigerio(minutos: number): string {
-  if (!minutos) return '';
-  if (minutos % 60 === 0) return ` (${minutos / 60}h Ref.)`;
-  return ` (${Math.floor(minutos / 60)}h ${String(minutos % 60).padStart(2, '0')}min Ref.)`;
+/** Mayor cantidad de turnos de un día del periodo (columnas del reporte). */
+export function maxTurnos(dias: DiaAsistencia[]): number {
+  return dias.reduce((max, dia) => Math.max(max, dia.turnos?.length ?? 0), 0);
 }
 
-/** "LUN-VIE: 09:00 - 19:00 (2h Ref.) | SÁB: 09:00 - 13:00". */
+/** Tardanza del día: la perdonada se muestra con «*» y no suma. "10", "120*", "10 + 120*". */
+export function tardanzaTexto(turnos: TurnoAsistencia[]): string {
+  const cuenta = turnos
+    .filter((t) => !t.tardanzarecuperada)
+    .reduce((s, t) => s + t.minutostardanza, 0);
+  const perdonada = turnos
+    .filter((t) => t.tardanzarecuperada)
+    .reduce((s, t) => s + t.minutostardanza, 0);
+  if (!perdonada) return String(cuenta);
+  return cuenta ? `${cuenta} + ${perdonada}*` : `${perdonada}*`;
+}
+
+function textoTurnos(turnos: TurnoAsistencia[]): string {
+  return turnos.map((t) => `${t.horaentrada} - ${t.horasalida}`).join(' / ');
+}
+
+/** "LUN-VIE: 08:00 - 12:00 / 13:00 - 18:00 | SÁB: 09:00 - 13:00". */
 export function horarioBase(dias: DiaAsistencia[]): string {
   const porDia = new Map<number, string>();
   for (const dia of dias) {
-    const p = dia.programado;
-    if (!dia.laborable || !p?.entrada || porDia.has(dia.diasemana)) continue;
-    porDia.set(
-      dia.diasemana,
-      `${p.entrada} - ${p.salida}${textoRefrigerio(p.minutosrefrigerio)}`,
-    );
+    if (!dia.laborable || !dia.turnos?.length || porDia.has(dia.diasemana))
+      continue;
+    // Un día recortado por excepción no representa el horario habitual.
+    if (dia.turnos.some((t) => t.truncado)) continue;
+    porDia.set(dia.diasemana, textoTurnos(dia.turnos));
   }
   const grupos: { desde: number; hasta: number; texto: string }[] = [];
   for (let d = 1; d <= 7; d++) {
     const texto = porDia.get(d);
     if (!texto) continue;
     const ultimo = grupos[grupos.length - 1];
-    if (ultimo && ultimo.texto === texto && ultimo.hasta === d - 1) ultimo.hasta = d;
+    if (ultimo && ultimo.texto === texto && ultimo.hasta === d - 1)
+      ultimo.hasta = d;
     else grupos.push({ desde: d, hasta: d, texto });
   }
   return grupos
@@ -103,81 +159,123 @@ export function horarioBase(dias: DiaAsistencia[]): string {
 
 export function observacionDia(dia: DiaAsistencia): string {
   const partes: string[] = [];
-  if (dia.estado === 'sin_registro') partes.push('Sin registro');
-  if (dia.estado === 'sin_salida') partes.push('Sin salida registrada');
-  if (dia.salidacalculada)
-    partes.push(
-      dia.salidamarcada
-        ? `Salida marcada ${dia.salidamarcada}, ajustada al fin de la jornada`
-        : 'Salida calculada al registrarla después',
-    );
-  if (dia.refrigerioexcedido) partes.push('Refrigerio excedido');
-  if (dia.motivoregistro) partes.push(`Motivo: ${dia.motivoregistro}`);
+  const varios = dia.turnos.length > 1;
+  for (const t of dia.turnos) {
+    const turno = varios ? `T${t.orden}: ` : '';
+    if (t.truncado)
+      partes.push(`${turno}Turno recortado por excepción del calendario`);
+    if (t.estado === 'incompleto')
+      partes.push(
+        `${turno}${t.ingreso ? 'Sin salida' : 'Sin ingreso'}${t.incompleto ? ' (cierre automático)' : ''}`,
+      );
+    if (t.habilitado && !t.extemporaneo)
+      partes.push(
+        `${turno}Re-habilitado${t.habilitadopor ? ` por ${t.habilitadopor}` : ''}, tardanza perdonada`,
+      );
+    if (t.extemporaneo) partes.push(`${turno}Corrección manual`);
+    // El motivo de una re-habilitación o corrección ya se guarda en las observaciones del turno.
+    if (t.observaciones) partes.push(`${turno}${t.observaciones}`);
+  }
   if (dia.observaciones) partes.push(dia.observaciones);
   return partes.join('. ');
 }
 
 export function mapAsistenciaReporte(
-  mes: AsistenciaMes,
+  mes: AsistenciaPeriodo,
   generado: string,
 ): DatosReporteAsistencia {
   const { trabajador, periodo, totales } = mes;
   const nombreMes = MESES[periodo.mes - 1] ?? '';
-  const nombrePeriodo = `${nombreMes} ${periodo.anio}`;
-  const dias = mes.dias.filter((d) => d.laborable || d.ingreso);
+  // Un mes completo se titula con el mes (formato del registro); otro rango, con sus fechas.
+  const rango = `${fechaCorta(periodo.desde)} AL ${fechaCorta(periodo.hasta)}`;
+  const nombrePeriodo = periodo.mescompleto
+    ? `${nombreMes} ${periodo.anio}`
+    : rango;
+  const dias = mes.dias.filter((d) => d.laborable && d.programados > 0);
   const feriados = mes.dias.filter((d) => d.esferiado);
+  const columnas = Math.max(1, maxTurnos(dias));
 
   const filas = dias.map((dia, i): FilaReporteAsistencia => {
-    const conSalida = !!dia.salida;
+    const futuro = dia.estado === 'futuro';
+    const turnos = Array.from({ length: columnas }, (_, k) => {
+      const t = dia.turnos[k];
+      if (!t) return { ingreso: VACIO, salida: VACIO };
+      return { ingreso: t.ingreso ?? '', salida: t.salida ?? '' };
+    });
     return {
       numero: i + 1,
       fecha: fechaCorta(dia.fecha),
       dia: DIAS[dia.diasemana - 1] ?? '',
-      ingreso: dia.ingreso ?? '',
-      salidaRefrigerio: dia.salidarefrigerio ?? '',
-      retornoRefrigerio: dia.retornorefrigerio ?? '',
-      salida: dia.salida ? `${dia.salida}${dia.salidacalculada ? '*' : ''}` : '',
-      horasLaboradas: conSalida ? horasMinutos(dia.minutoslaborados) : '',
-      horasExtras: conSalida && dia.minutosextras ? horasMinutos(dia.minutosextras) : conSalida ? '00:00' : '',
-      tardanza: dia.ingreso ? String(dia.minutostardanza) : '',
+      turnos,
+      completados: futuro ? VACIO : `${dia.completados}/${dia.programados}`,
+      horasLaboradas: futuro ? '' : horasMinutos(dia.minutosregistrados),
+      horasExtras: futuro ? '' : horasMinutos(dia.minutosextras),
+      tardanza: futuro ? '' : tardanzaTexto(dia.turnos),
+      estado: ESTADOS[dia.estado] ?? dia.estado,
       observaciones: observacionDia(dia),
-      resaltar: dia.estado === 'sin_salida' || dia.estado === 'sin_registro',
+      resaltar: dia.estado === 'incompleto',
     };
   });
 
+  const colspanTurnos = columnas * 2;
   return {
     titulo: 'REGISTRO DE CONTROL DE ASISTENCIA Y SALIDA',
     periodo: nombrePeriodo,
-    mesAnio: `${nombreMes} - ${periodo.anio}`,
+    etiquetaPeriodo: periodo.mescompleto ? 'MES / AÑO:' : 'PERIODO:',
+    mesAnio: periodo.mescompleto ? `${nombreMes} - ${periodo.anio}` : rango,
     razonSocial: mayus(trabajador.empresa.razonsocial),
     ruc: trabajador.empresa.ruc ?? '',
     domicilio: mayus(trabajador.empresa.direccion),
     trabajador: mayus(trabajador.nombrecompleto),
     etiquetaDocumento: mayus(trabajador.tipodocumento) || 'DOCUMENTO',
     documento: trabajador.nrodocumento ?? '',
-    cargoArea: [trabajador.cargo, trabajador.area].filter(Boolean).map(mayus).join(' / '),
+    cargoArea: [trabajador.cargo, trabajador.area]
+      .filter(Boolean)
+      .map(mayus)
+      .join(' / '),
     horarioBase: horarioBase(mes.dias),
+    cabeceraTurnos: Array.from(
+      { length: columnas },
+      (_, k) => `TURNO ${k + 1}`,
+    ),
+    colspanTurnos,
+    // N°, fecha, día + turnos + completados, horas, extras, tardanza, estado + firma, observaciones.
+    colspanTotal: 3 + colspanTurnos + 5 + 2,
+    colspanTextoTotal: 3 + colspanTurnos,
     filas,
     sinFilas: filas.length === 0,
-    totalTexto: `TOTALES DEL MES DE ${nombrePeriodo} (${totales.diaslaborables} DÍAS LABORABLES, ${totales.diaslaborados} LABORADOS)`,
+    totalTexto: `TOTALES ${periodo.mescompleto ? 'DEL MES DE' : 'DEL PERIODO'} ${nombrePeriodo} (${totales.diaslaborables} DÍAS LABORABLES, ${totales.diaslaborados} LABORADOS)`,
+    totalCompletados: `${totales.turnoscompletados}/${totales.turnosprogramados}`,
     totalHoras: horasMinutos(totales.minutoslaborados),
     totalExtras: horasMinutos(totales.minutosextras),
     totalTardanza: String(totales.minutostardanza),
     feriados: feriados.length
-      ? feriados.map((d) => `${fechaCorta(d.fecha)} ${d.nombreferiado ?? ''}`.trim()).join('; ')
+      ? feriados
+          .map((d) => `${fechaCorta(d.fecha)} ${d.nombreferiado ?? ''}`.trim())
+          .join('; ')
       : 'Ninguno',
-    hayAjustes: dias.some((d) => d.salidacalculada),
+    hayRecuperadas: dias.some((d) =>
+      d.turnos.some((t) => t.tardanzarecuperada),
+    ),
+    hayCierres: dias.some((d) => d.turnos.some((t) => t.incompleto)),
     generado,
   };
 }
 
-/** asistencia-2026-11-apellidos-nombres.pdf */
-export function nombreArchivoAsistencia(mes: AsistenciaMes, extension: 'pdf' | 'xlsx'): string {
+/** asistencia-2026-11-nombres.pdf (mes completo) o asistencia-2026-11-02-al-2026-11-15-nombres.pdf */
+export function nombreArchivoAsistencia(
+  mes: AsistenciaPeriodo,
+  extension: 'pdf' | 'xlsx',
+): string {
   const persona = mes.trabajador.nombrecompleto
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
-  return `asistencia-${mes.periodo.anio}-${String(mes.periodo.mes).padStart(2, '0')}-${persona}.${extension}`;
+  const { periodo } = mes;
+  const tramo = periodo.mescompleto
+    ? `${periodo.anio}-${String(periodo.mes).padStart(2, '0')}`
+    : `${periodo.desde}-al-${periodo.hasta}`;
+  return `asistencia-${tramo}-${persona}.${extension}`;
 }

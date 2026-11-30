@@ -50,7 +50,7 @@ import { HealthModule } from './composition/modules/health.module';
 import { OfficeDocumentModule } from './composition/modules/office-document.module';
 import { CollaboraModule } from './composition/modules/collabora.module';
 import { ControlOperativoModule } from './composition/modules/control-operativo.module';
-import { ControlAsistenciaModule } from './composition/modules/control-asistencia.module';
+import { AsistenciaModule } from './composition/modules/asistencia.module';
 
 // MODULO - DASHBOARD
 import { DashboardModule } from './composition/modules/dashboard.module';
@@ -132,7 +132,7 @@ import { StorageModule } from './composition/modules/platform/storage.module';
     OfficeDocumentModule,
     CollaboraModule,
     ControlOperativoModule,
-    ControlAsistenciaModule,
+    AsistenciaModule,
 
     // Módulo de dashboard
     DashboardModule,

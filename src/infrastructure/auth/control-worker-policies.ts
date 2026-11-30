@@ -83,8 +83,14 @@ export function controlWorkerPolicies(
     ...['ver', 'crear', 'exportar_word', 'cambiar_estado'].map(
       (action) => [`control_operativo.jornadas.${action}`, worker] as const,
     ),
-    // Ver la asistencia de otra persona: propietario, equipo o todos, resuelto en servidor.
-    ['control_operativo.asistencia.ver', worker] as const,
+    // Asistencia de otra persona: propietario, equipo o todos, resuelto en servidor. Las
+    // habilitaciones solo admiten asignados/todos (catálogo); SQL rechaza la propia asistencia.
+    ...[
+      'ver',
+      'habilitar_turno',
+      'habilitar_turno_pasado',
+      'habilitar_horas_extras',
+    ].map((action) => [`asistencia.registro.${action}`, worker] as const),
     // Registrar una actividad es una acción sobre la jornada donde se registra.
     ['control_operativo.actividades.crear', jornadaActividad] as const,
     ...[

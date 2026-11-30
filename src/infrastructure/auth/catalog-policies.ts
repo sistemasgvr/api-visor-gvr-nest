@@ -7,6 +7,8 @@ import { SELF_RESOURCE } from './granular-permission.guard';
 
 /** Acciones del catálogo cuyo único alcance es `global` (administrativas, sin recurso). */
 export const GLOBAL_ACTIONS: Record<string, readonly string[]> = {
+  // Configurar turnos de asistencia desde el calendario (acción administrativa).
+  'asistencia.turnos': ['configurar'],
   'comunicaciones.envios_correo': [
     'ver',
     'ver_logs',

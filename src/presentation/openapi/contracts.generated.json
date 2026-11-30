@@ -40980,8 +40980,8 @@
       "summary": "Eliminar actividad",
       "description": "Solo si está en estado \"Por aprobar\"."
     },
-    "ControlAsistenciaController_obtenerEstado": {
-      "controller": "ControlAsistenciaController",
+    "AsistenciaController_obtenerEstado": {
+      "controller": "AsistenciaController",
       "method": "obtenerEstado",
       "verb": "get",
       "status": 200,
@@ -41015,11 +41015,11 @@
       "auth": true,
       "contextual": false,
       "permission": [],
-      "source": "src/presentation/controllers/control-asistencia.controller.ts",
-      "summary": "Estado de asistencia propio: día que se registra, horario y siguiente marca"
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Estado de asistencia propio de hoy: turnos, marcas y siguiente marca"
     },
-    "ControlAsistenciaController_marcar": {
-      "controller": "ControlAsistenciaController",
+    "AsistenciaController_marcar": {
+      "controller": "AsistenciaController",
       "method": "marcar",
       "verb": "post",
       "status": 200,
@@ -41032,7 +41032,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/EstadoAsistencia"
+            "$ref": "#/components/schemas/DiaAsistencia"
           },
           "message": {
             "type": "string",
@@ -41057,12 +41057,137 @@
       "auth": true,
       "contextual": false,
       "permission": [],
-      "source": "src/presentation/controllers/control-asistencia.controller.ts",
-      "summary": "Registrar una marca propia con la hora del servidor"
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Registrar el ingreso o la salida de un turno propio con la hora del servidor"
     },
-    "ControlAsistenciaController_listarMesPropio": {
-      "controller": "ControlAsistenciaController",
-      "method": "listarMesPropio",
+    "AsistenciaController_habilitarTurno": {
+      "controller": "AsistenciaController",
+      "method": "habilitarTurno",
+      "verb": "post",
+      "status": 200,
+      "response": {
+        "type": "object",
+        "required": [
+          "data",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DiaAsistencia"
+          },
+          "message": {
+            "type": "string",
+            "example": "Turno re-habilitado"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              200
+            ],
+            "example": 200
+          }
+        }
+      },
+      "params": [],
+      "body": {
+        "$ref": "#/components/schemas/HabilitarTurnoDto"
+      },
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": true,
+      "contextual": false,
+      "permission": [],
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Re-habilitar el turno de hoy de un colaborador bloqueado por tardanza (marca su ingreso con la hora actual)"
+    },
+    "AsistenciaController_marcarTurnoExtemporaneo": {
+      "controller": "AsistenciaController",
+      "method": "marcarTurnoExtemporaneo",
+      "verb": "post",
+      "status": 200,
+      "response": {
+        "type": "object",
+        "required": [
+          "data",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DiaAsistencia"
+          },
+          "message": {
+            "type": "string",
+            "example": "Turno corregido"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              200
+            ],
+            "example": 200
+          }
+        }
+      },
+      "params": [],
+      "body": {
+        "$ref": "#/components/schemas/MarcarTurnoExtemporaneoDto"
+      },
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": true,
+      "contextual": false,
+      "permission": [],
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Corregir un turno de un día pasado con horas manuales"
+    },
+    "AsistenciaController_autorizarExtras": {
+      "controller": "AsistenciaController",
+      "method": "autorizarExtras",
+      "verb": "post",
+      "status": 200,
+      "response": {
+        "type": "object",
+        "required": [
+          "data",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DiaAsistencia"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              200
+            ],
+            "example": 200
+          }
+        }
+      },
+      "params": [],
+      "body": {
+        "$ref": "#/components/schemas/AutorizarExtrasDto"
+      },
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": true,
+      "contextual": false,
+      "permission": [],
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Autorizar (o revocar con 0) minutos de horas extras de un colaborador en una fecha"
+    },
+    "AsistenciaController_obtenerTurnosCalendario": {
+      "controller": "AsistenciaController",
+      "method": "obtenerTurnosCalendario",
       "verb": "get",
       "status": 200,
       "response": {
@@ -41074,7 +41199,115 @@
         ],
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/AsistenciaMes"
+            "$ref": "#/components/schemas/TurnosCalendario"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              200
+            ],
+            "example": 200
+          }
+        }
+      },
+      "params": [
+        {
+          "kind": "Param",
+          "schema": {
+            "$ref": "#/components/schemas/TurnosCalendarioParamsDto"
+          },
+          "required": true,
+          "source": "@Param() params: TurnosCalendarioParamsDto"
+        }
+      ],
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": true,
+      "contextual": false,
+      "permission": [
+        {
+          "mode": "RequireGranularPermission",
+          "codes": "CONFIGURAR_TURNOS"
+        }
+      ],
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Turnos de asistencia configurados por día de un calendario"
+    },
+    "AsistenciaController_guardarTurnosDia": {
+      "controller": "AsistenciaController",
+      "method": "guardarTurnosDia",
+      "verb": "put",
+      "status": 200,
+      "response": {
+        "type": "object",
+        "required": [
+          "data",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TurnosCalendario"
+          },
+          "message": {
+            "type": "string",
+            "example": "Turnos guardados"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              200
+            ],
+            "example": 200
+          }
+        }
+      },
+      "params": [
+        {
+          "kind": "Param",
+          "schema": {
+            "$ref": "#/components/schemas/TurnosDiaParamsDto"
+          },
+          "required": true,
+          "source": "@Param() params: TurnosDiaParamsDto"
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/GuardarTurnosDiaDto"
+      },
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": true,
+      "contextual": false,
+      "permission": [
+        {
+          "mode": "RequireGranularPermission",
+          "codes": "CONFIGURAR_TURNOS"
+        }
+      ],
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Reemplazar los turnos de asistencia de un día de la semana del calendario"
+    },
+    "AsistenciaController_listarRegistroPropio": {
+      "controller": "AsistenciaController",
+      "method": "listarRegistroPropio",
+      "verb": "get",
+      "status": 200,
+      "response": {
+        "type": "object",
+        "required": [
+          "data",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AsistenciaPeriodo"
           },
           "message": {
             "type": "string"
@@ -41092,10 +41325,10 @@
         {
           "kind": "Query",
           "schema": {
-            "$ref": "#/components/schemas/AsistenciaMesQueryDto"
+            "$ref": "#/components/schemas/AsistenciaPeriodoQueryDto"
           },
           "required": true,
-          "source": "@Query() query: AsistenciaMesQueryDto"
+          "source": "@Query() query: AsistenciaPeriodoQueryDto"
         }
       ],
       "file": false,
@@ -41104,12 +41337,12 @@
       "auth": true,
       "contextual": false,
       "permission": [],
-      "source": "src/presentation/controllers/control-asistencia.controller.ts",
-      "summary": "Asistencia mensual propia con totales"
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Asistencia propia por turnos en un rango de fechas (máximo 31 días) con totales"
     },
-    "ControlAsistenciaController_listarMesTrabajador": {
-      "controller": "ControlAsistenciaController",
-      "method": "listarMesTrabajador",
+    "AsistenciaController_listarTrabajadores": {
+      "controller": "AsistenciaController",
+      "method": "listarTrabajadores",
       "verb": "get",
       "status": 200,
       "response": {
@@ -41121,7 +41354,105 @@
         ],
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/AsistenciaMes"
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrabajadorAsistencia"
+            }
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              200
+            ],
+            "example": 200
+          }
+        }
+      },
+      "params": [],
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": true,
+      "contextual": false,
+      "permission": [
+        {
+          "mode": "RequireScopedPermission",
+          "codes": "VER"
+        }
+      ],
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Colaboradores que registran asistencia, según el alcance de asistencia.registro.ver"
+    },
+    "AsistenciaController_resumen": {
+      "controller": "AsistenciaController",
+      "method": "resumen",
+      "verb": "get",
+      "status": 200,
+      "response": {
+        "type": "object",
+        "required": [
+          "data",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ResumenAsistencia"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              200
+            ],
+            "example": 200
+          }
+        }
+      },
+      "params": [
+        {
+          "kind": "Query",
+          "schema": {
+            "$ref": "#/components/schemas/ResumenAsistenciaQueryDto"
+          },
+          "required": true,
+          "source": "@Query() query: ResumenAsistenciaQueryDto"
+        }
+      ],
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": true,
+      "contextual": false,
+      "permission": [
+        {
+          "mode": "RequireScopedPermission",
+          "codes": "VER"
+        }
+      ],
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Tablero de asistencia: totales por colaborador en un rango de fechas, paginado"
+    },
+    "AsistenciaController_listarRegistroTrabajador": {
+      "controller": "AsistenciaController",
+      "method": "listarRegistroTrabajador",
+      "verb": "get",
+      "status": 200,
+      "response": {
+        "type": "object",
+        "required": [
+          "data",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AsistenciaPeriodo"
           },
           "message": {
             "type": "string"
@@ -41147,10 +41478,10 @@
         {
           "kind": "Query",
           "schema": {
-            "$ref": "#/components/schemas/AsistenciaMesQueryDto"
+            "$ref": "#/components/schemas/AsistenciaPeriodoQueryDto"
           },
           "required": true,
-          "source": "@Query() query: AsistenciaMesQueryDto"
+          "source": "@Query() query: AsistenciaPeriodoQueryDto"
         }
       ],
       "file": false,
@@ -41159,11 +41490,11 @@
       "auth": true,
       "contextual": false,
       "permission": [],
-      "source": "src/presentation/controllers/control-asistencia.controller.ts",
-      "summary": "Asistencia mensual de un colaborador con totales"
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Asistencia de un colaborador por turnos en un rango de fechas (máximo 31 días) con totales"
     },
-    "ControlAsistenciaController_exportarPdfPropio": {
-      "controller": "ControlAsistenciaController",
+    "AsistenciaController_exportarPdfPropio": {
+      "controller": "AsistenciaController",
       "method": "exportarPdfPropio",
       "verb": "get",
       "status": 200,
@@ -41175,10 +41506,10 @@
         {
           "kind": "Query",
           "schema": {
-            "$ref": "#/components/schemas/AsistenciaMesQueryDto"
+            "$ref": "#/components/schemas/AsistenciaPeriodoQueryDto"
           },
           "required": true,
-          "source": "@Query() query: AsistenciaMesQueryDto"
+          "source": "@Query() query: AsistenciaPeriodoQueryDto"
         }
       ],
       "file": false,
@@ -41187,11 +41518,11 @@
       "auth": true,
       "contextual": false,
       "permission": [],
-      "source": "src/presentation/controllers/control-asistencia.controller.ts",
-      "summary": "Registro mensual propio en PDF (D.S. 004-2006-TR)"
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Registro de asistencia propio en PDF (D.S. 004-2006-TR)"
     },
-    "ControlAsistenciaController_exportarPdfTrabajador": {
-      "controller": "ControlAsistenciaController",
+    "AsistenciaController_exportarPdfTrabajador": {
+      "controller": "AsistenciaController",
       "method": "exportarPdfTrabajador",
       "verb": "get",
       "status": 200,
@@ -41211,10 +41542,10 @@
         {
           "kind": "Query",
           "schema": {
-            "$ref": "#/components/schemas/AsistenciaMesQueryDto"
+            "$ref": "#/components/schemas/AsistenciaPeriodoQueryDto"
           },
           "required": true,
-          "source": "@Query() query: AsistenciaMesQueryDto"
+          "source": "@Query() query: AsistenciaPeriodoQueryDto"
         }
       ],
       "file": false,
@@ -41223,8 +41554,57 @@
       "auth": true,
       "contextual": false,
       "permission": [],
-      "source": "src/presentation/controllers/control-asistencia.controller.ts",
-      "summary": "Registro mensual de un colaborador en PDF (D.S. 004-2006-TR)"
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Registro de asistencia de un colaborador en PDF (D.S. 004-2006-TR)"
+    },
+    "AsistenciaController_cronCerrarDia": {
+      "controller": "AsistenciaController",
+      "method": "cronCerrarDia",
+      "verb": "get",
+      "status": 200,
+      "response": {
+        "type": "object",
+        "required": [
+          "data",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CierreDiaAsistencia"
+          },
+          "message": {
+            "type": "string",
+            "example": "Cierre de asistencia ejecutado"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              200
+            ],
+            "example": 200
+          }
+        }
+      },
+      "params": [
+        {
+          "kind": "Query",
+          "schema": {
+            "$ref": "#/components/schemas/CerrarDiaCronQueryDto"
+          },
+          "required": true,
+          "source": "@Query() query: CerrarDiaCronQueryDto"
+        }
+      ],
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": false,
+      "contextual": true,
+      "permission": [],
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Cron: cerrar el día de asistencia (turnos abiertos → incompletos)",
+      "description": "Requiere CRON_SECRET configurado y query `key`. Opcional `fecha=YYYY-MM-DD` (día pasado); por defecto, ayer en hora de Lima."
     },
     "DashboardController_obtenerCantidadProyectosVigentes": {
       "controller": "DashboardController",
@@ -52655,97 +53035,178 @@
             "nombrecompleto"
           ]
         },
-        "bloqueohoy": {
-          "type": "boolean"
-        },
         "dia": {
-          "type": "object",
-          "properties": {
-            "fecha": {
-              "type": "string"
-            },
-            "eshoy": {
-              "type": "boolean"
-            },
-            "diaanterior": {
-              "type": "boolean"
-            },
-            "tienecalendario": {
-              "type": "boolean"
-            },
-            "laborable": {
-              "type": "boolean"
-            },
-            "esferiado": {
-              "type": "boolean"
-            },
-            "nombreferiado": {
-              "type": "string",
-              "nullable": true
-            },
-            "horario": {
-              "allOf": [
-                {
-                  "$ref": "#/components/schemas/HorarioAsistencia"
-                }
-              ],
-              "nullable": true
-            },
-            "marcas": {
-              "$ref": "#/components/schemas/MarcasAsistencia"
-            },
-            "opciones": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "enum": [
-                  "ingreso",
-                  "salida_refrigerio",
-                  "retorno_refrigerio",
-                  "salida"
-                ]
-              }
-            },
-            "ingresodisponibledesde": {
-              "type": "string",
-              "nullable": true
-            },
-            "requieremotivo": {
-              "type": "boolean"
-            },
-            "horasextrasautorizadas": {
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "fecha",
-            "eshoy",
-            "diaanterior",
-            "tienecalendario",
-            "laborable",
-            "esferiado",
-            "nombreferiado",
-            "horario",
-            "marcas",
-            "opciones",
-            "ingresodisponibledesde",
-            "requieremotivo",
-            "horasextrasautorizadas"
-          ]
+          "$ref": "#/components/schemas/DiaAsistencia"
         }
       },
       "required": [
         "habilitado",
         "servidor",
         "trabajador",
-        "bloqueohoy",
         "dia"
       ]
     },
-    "HorarioAsistencia": {
+    "DiaAsistencia": {
       "type": "object",
       "properties": {
-        "entrada": {
+        "fecha": {
+          "type": "string"
+        },
+        "diasemana": {
+          "type": "number"
+        },
+        "eshoy": {
+          "type": "boolean"
+        },
+        "tienecalendario": {
+          "type": "boolean"
+        },
+        "laborable": {
+          "type": "boolean"
+        },
+        "esferiado": {
+          "type": "boolean"
+        },
+        "nombreferiado": {
+          "type": "string",
+          "nullable": true
+        },
+        "turnos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/TurnoAsistencia"
+          }
+        },
+        "programados": {
+          "type": "number"
+        },
+        "completados": {
+          "type": "number"
+        },
+        "minutosregistrados": {
+          "type": "number"
+        },
+        "minutostardanza": {
+          "type": "number"
+        },
+        "minutosextras": {
+          "type": "number"
+        },
+        "siguiente": {
+          "type": "object",
+          "properties": {
+            "orden": {
+              "type": "number"
+            },
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "ingreso",
+                "salida"
+              ]
+            }
+          },
+          "required": [
+            "orden",
+            "tipo"
+          ],
+          "nullable": true
+        },
+        "puedemarcar": {
+          "type": "boolean"
+        },
+        "puedehabilitar": {
+          "type": "boolean"
+        },
+        "horasextrasautorizadas": {
+          "type": "boolean"
+        },
+        "minutosextrasautorizados": {
+          "type": "number",
+          "nullable": true
+        },
+        "observaciones": {
+          "type": "string",
+          "nullable": true
+        },
+        "estado": {
+          "type": "string",
+          "enum": [
+            "pendiente",
+            "en_curso",
+            "completo",
+            "incompleto",
+            "no_laborable",
+            "futuro",
+            "tardanza"
+          ]
+        },
+        "aviso": {
+          "type": "string",
+          "nullable": true,
+          "description": "Aviso del marcado (por ejemplo, salida sin autorización de horas extras)."
+        },
+        "habilitadopor": {
+          "type": "string",
+          "nullable": true,
+          "description": "Nombre de quien re-habilitó el turno (respuesta de la re-habilitación)."
+        }
+      },
+      "required": [
+        "fecha",
+        "diasemana",
+        "eshoy",
+        "tienecalendario",
+        "laborable",
+        "esferiado",
+        "nombreferiado",
+        "turnos",
+        "programados",
+        "completados",
+        "minutosregistrados",
+        "minutostardanza",
+        "minutosextras",
+        "siguiente",
+        "puedemarcar",
+        "puedehabilitar",
+        "horasextrasautorizadas",
+        "minutosextrasautorizados",
+        "observaciones",
+        "estado"
+      ]
+    },
+    "TurnoAsistencia": {
+      "type": "object",
+      "properties": {
+        "idturnoasistencia": {
+          "type": "number",
+          "nullable": true
+        },
+        "orden": {
+          "type": "number"
+        },
+        "nombre": {
+          "type": "string"
+        },
+        "horaentrada": {
+          "type": "string"
+        },
+        "horasalida": {
+          "type": "string"
+        },
+        "minutosrefrigerio": {
+          "type": "number"
+        },
+        "minutostolerancia": {
+          "type": "number"
+        },
+        "minutosefectivos": {
+          "type": "number"
+        },
+        "truncado": {
+          "type": "boolean"
+        },
+        "ingreso": {
           "type": "string",
           "nullable": true
         },
@@ -52753,7 +53214,196 @@
           "type": "string",
           "nullable": true
         },
+        "salidaanticipada": {
+          "type": "boolean"
+        },
+        "salidafuera": {
+          "type": "boolean"
+        },
+        "extemporaneo": {
+          "type": "boolean"
+        },
+        "habilitado": {
+          "type": "boolean"
+        },
+        "habilitadopor": {
+          "type": "string",
+          "nullable": true
+        },
+        "motivohabilitacion": {
+          "type": "string",
+          "nullable": true
+        },
+        "tardanzarecuperada": {
+          "type": "boolean"
+        },
+        "completado": {
+          "type": "boolean"
+        },
+        "minutoslaborados": {
+          "type": "number"
+        },
+        "minutostardanza": {
+          "type": "number"
+        },
+        "minutosextras": {
+          "type": "number"
+        },
+        "incompleto": {
+          "type": "boolean",
+          "description": "Cerrado por el cron de cierre del día."
+        },
+        "motivoincompleto": {
+          "type": "string",
+          "enum": [
+            "sin_ingreso",
+            "sin_salida"
+          ],
+          "nullable": true
+        },
+        "observaciones": {
+          "type": "string",
+          "nullable": true
+        },
+        "puedeingreso": {
+          "type": "boolean"
+        },
+        "puedesalida": {
+          "type": "boolean"
+        },
+        "puedehabilitar": {
+          "type": "boolean"
+        },
+        "estado": {
+          "type": "string",
+          "enum": [
+            "pendiente",
+            "disponible",
+            "en_curso",
+            "completo",
+            "incompleto"
+          ]
+        }
+      },
+      "required": [
+        "idturnoasistencia",
+        "orden",
+        "nombre",
+        "horaentrada",
+        "horasalida",
+        "minutosrefrigerio",
+        "minutostolerancia",
+        "minutosefectivos",
+        "truncado",
+        "ingreso",
+        "salida",
+        "salidaanticipada",
+        "salidafuera",
+        "extemporaneo",
+        "habilitado",
+        "habilitadopor",
+        "motivohabilitacion",
+        "tardanzarecuperada",
+        "completado",
+        "minutoslaborados",
+        "minutostardanza",
+        "minutosextras",
+        "incompleto",
+        "motivoincompleto",
+        "observaciones",
+        "puedeingreso",
+        "puedesalida",
+        "puedehabilitar",
+        "estado"
+      ]
+    },
+    "TurnosCalendario": {
+      "type": "object",
+      "properties": {
+        "idcalendario": {
+          "type": "number"
+        },
+        "idversion": {
+          "type": "number",
+          "nullable": true
+        },
+        "publicada": {
+          "type": "boolean",
+          "description": "false: no hay versión publicada y la configuración no se puede guardar."
+        },
+        "dias": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "diasemana": {
+                "type": "number"
+              },
+              "laborable": {
+                "type": "boolean"
+              },
+              "horaentrada": {
+                "type": "string",
+                "nullable": true
+              },
+              "horasalida": {
+                "type": "string",
+                "nullable": true
+              },
+              "minutosrefrigerio": {
+                "type": "number"
+              },
+              "minutosefectivos": {
+                "type": "number"
+              },
+              "turnos": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TurnoCalendario"
+                }
+              }
+            },
+            "required": [
+              "diasemana",
+              "laborable",
+              "horaentrada",
+              "horasalida",
+              "minutosrefrigerio",
+              "minutosefectivos",
+              "turnos"
+            ]
+          }
+        }
+      },
+      "required": [
+        "idcalendario",
+        "idversion",
+        "publicada",
+        "dias"
+      ]
+    },
+    "TurnoCalendario": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "orden": {
+          "type": "number"
+        },
+        "nombre": {
+          "type": "string"
+        },
+        "horaentrada": {
+          "type": "string"
+        },
+        "horasalida": {
+          "type": "string"
+        },
         "minutosrefrigerio": {
+          "type": "number"
+        },
+        "minutostolerancia": {
           "type": "number"
         },
         "minutosefectivos": {
@@ -52761,54 +53411,17 @@
         }
       },
       "required": [
-        "entrada",
-        "salida",
+        "id",
+        "orden",
+        "nombre",
+        "horaentrada",
+        "horasalida",
         "minutosrefrigerio",
+        "minutostolerancia",
         "minutosefectivos"
       ]
     },
-    "MarcasAsistencia": {
-      "type": "object",
-      "properties": {
-        "ingreso": {
-          "type": "string",
-          "nullable": true
-        },
-        "salidarefrigerio": {
-          "type": "string",
-          "nullable": true
-        },
-        "retornorefrigerio": {
-          "type": "string",
-          "nullable": true
-        },
-        "salida": {
-          "type": "string",
-          "nullable": true
-        },
-        "salidamarcada": {
-          "type": "string",
-          "nullable": true
-        },
-        "salidacalculada": {
-          "type": "boolean"
-        },
-        "motivoregistro": {
-          "type": "string",
-          "nullable": true
-        }
-      },
-      "required": [
-        "ingreso",
-        "salidarefrigerio",
-        "retornorefrigerio",
-        "salida",
-        "salidamarcada",
-        "salidacalculada",
-        "motivoregistro"
-      ]
-    },
-    "AsistenciaMes": {
+    "AsistenciaPeriodo": {
       "type": "object",
       "properties": {
         "trabajador": {
@@ -52848,6 +53461,14 @@
             "registraasistencia": {
               "type": "boolean"
             },
+            "idcalendario": {
+              "type": "number",
+              "nullable": true
+            },
+            "calendario": {
+              "type": "string",
+              "nullable": true
+            },
             "empresa": {
               "type": "object",
               "properties": {
@@ -52882,30 +53503,38 @@
             "area",
             "cargo",
             "registraasistencia",
+            "idcalendario",
+            "calendario",
             "empresa"
           ]
         },
         "periodo": {
           "type": "object",
           "properties": {
-            "anio": {
-              "type": "number"
-            },
-            "mes": {
-              "type": "number"
-            },
             "desde": {
               "type": "string"
             },
             "hasta": {
               "type": "string"
+            },
+            "anio": {
+              "type": "number",
+              "description": "Año y mes de la fecha inicial."
+            },
+            "mes": {
+              "type": "number"
+            },
+            "mescompleto": {
+              "type": "boolean",
+              "description": "true si el rango cubre un mes calendario completo."
             }
           },
           "required": [
+            "desde",
+            "hasta",
             "anio",
             "mes",
-            "desde",
-            "hasta"
+            "mescompleto"
           ]
         },
         "dias": {
@@ -52915,15 +53544,127 @@
           }
         },
         "totales": {
+          "$ref": "#/components/schemas/TotalesAsistencia"
+        }
+      },
+      "required": [
+        "trabajador",
+        "periodo",
+        "dias",
+        "totales"
+      ]
+    },
+    "TotalesAsistencia": {
+      "type": "object",
+      "properties": {
+        "diaslaborables": {
+          "type": "number"
+        },
+        "diaslaborados": {
+          "type": "number"
+        },
+        "turnosprogramados": {
+          "type": "number"
+        },
+        "turnoscompletados": {
+          "type": "number"
+        },
+        "diassincompletos": {
+          "type": "number"
+        },
+        "minutoslaborados": {
+          "type": "number"
+        },
+        "minutosextras": {
+          "type": "number"
+        },
+        "minutostardanza": {
+          "type": "number"
+        },
+        "diastardanza": {
+          "type": "number"
+        },
+        "diasconextras": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "diaslaborables",
+        "diaslaborados",
+        "turnosprogramados",
+        "turnoscompletados",
+        "diassincompletos",
+        "minutoslaborados",
+        "minutosextras",
+        "minutostardanza",
+        "diastardanza",
+        "diasconextras"
+      ]
+    },
+    "TrabajadorAsistencia": {
+      "type": "object",
+      "properties": {
+        "idtrabajador": {
+          "type": "number"
+        },
+        "nombres": {
+          "type": "string",
+          "nullable": true
+        },
+        "apellidos": {
+          "type": "string",
+          "nullable": true
+        },
+        "nombrecompleto": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "idtrabajador",
+        "nombres",
+        "apellidos",
+        "nombrecompleto"
+      ]
+    },
+    "ResumenAsistencia": {
+      "type": "object",
+      "properties": {
+        "periodo": {
           "type": "object",
           "properties": {
-            "diaslaborables": {
+            "desde": {
+              "type": "string"
+            },
+            "hasta": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "desde",
+            "hasta"
+          ]
+        },
+        "total": {
+          "type": "number",
+          "description": "Colaboradores dentro del alcance (para paginar)."
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ResumenAsistenciaItem"
+          }
+        },
+        "totales": {
+          "type": "object",
+          "properties": {
+            "colaboradores": {
               "type": "number"
             },
-            "diaslaborados": {
+            "turnosprogramados": {
               "type": "number"
             },
-            "diassinsalida": {
+            "turnoscompletados": {
               "type": "number"
             },
             "minutoslaborados": {
@@ -52935,141 +53676,174 @@
             "minutostardanza": {
               "type": "number"
             },
-            "diastardanza": {
+            "diassincompletos": {
+              "type": "number"
+            },
+            "colaboradoresconincompletos": {
+              "type": "number"
+            },
+            "colaboradorescontardanza": {
+              "type": "number"
+            },
+            "colaboradoresconextras": {
               "type": "number"
             }
           },
           "required": [
-            "diaslaborables",
-            "diaslaborados",
-            "diassinsalida",
+            "colaboradores",
+            "turnosprogramados",
+            "turnoscompletados",
             "minutoslaborados",
             "minutosextras",
             "minutostardanza",
-            "diastardanza"
+            "diassincompletos",
+            "colaboradoresconincompletos",
+            "colaboradorescontardanza",
+            "colaboradoresconextras"
+          ]
+        },
+        "hoy": {
+          "type": "object",
+          "properties": {
+            "fecha": {
+              "type": "string"
+            },
+            "programados": {
+              "type": "number"
+            },
+            "presentes": {
+              "type": "number"
+            },
+            "completos": {
+              "type": "number"
+            },
+            "sinmarcar": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "fecha",
+            "programados",
+            "presentes",
+            "completos",
+            "sinmarcar"
           ]
         }
       },
       "required": [
-        "trabajador",
         "periodo",
-        "dias",
+        "total",
+        "items",
+        "totales",
+        "hoy"
+      ]
+    },
+    "ResumenAsistenciaItem": {
+      "type": "object",
+      "properties": {
+        "trabajador": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "number"
+            },
+            "nombrecompleto": {
+              "type": "string"
+            },
+            "nrodocumento": {
+              "type": "string",
+              "nullable": true
+            },
+            "cargo": {
+              "type": "string",
+              "nullable": true
+            },
+            "area": {
+              "type": "string",
+              "nullable": true
+            },
+            "calendario": {
+              "type": "string",
+              "nullable": true
+            }
+          },
+          "required": [
+            "id",
+            "nombrecompleto",
+            "nrodocumento",
+            "cargo",
+            "area",
+            "calendario"
+          ]
+        },
+        "horario": {
+          "type": "string",
+          "nullable": true,
+          "description": "Turnos de referencia (hoy o el primer día laborable del rango), p. ej. \"08:00–12:00 · 13:00–17:00\"."
+        },
+        "turnosdia": {
+          "type": "number"
+        },
+        "hoy": {
+          "type": "object",
+          "properties": {
+            "laborable": {
+              "type": "boolean"
+            },
+            "programados": {
+              "type": "number"
+            },
+            "completados": {
+              "type": "number"
+            },
+            "estado": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "laborable",
+            "programados",
+            "completados",
+            "estado"
+          ]
+        },
+        "totales": {
+          "$ref": "#/components/schemas/TotalesAsistencia"
+        }
+      },
+      "required": [
+        "trabajador",
+        "horario",
+        "turnosdia",
+        "hoy",
         "totales"
       ]
     },
-    "DiaAsistencia": {
+    "CierreDiaAsistencia": {
       "type": "object",
       "properties": {
         "fecha": {
           "type": "string"
         },
-        "diasemana": {
+        "trabajadores": {
           "type": "number"
         },
-        "laborable": {
-          "type": "boolean"
-        },
-        "esferiado": {
-          "type": "boolean"
-        },
-        "nombreferiado": {
-          "type": "string",
-          "nullable": true
-        },
-        "programado": {
-          "allOf": [
-            {
-              "$ref": "#/components/schemas/HorarioAsistencia"
-            }
-          ],
-          "nullable": true
-        },
-        "observaciones": {
-          "type": "string",
-          "nullable": true
-        },
-        "horasextrasautorizadas": {
-          "type": "boolean"
-        },
-        "minutoslaborados": {
+        "turnoscerrados": {
           "type": "number"
         },
-        "minutosrefrigerio": {
-          "type": "number",
-          "nullable": true
-        },
-        "refrigerioexcedido": {
-          "type": "boolean"
-        },
-        "minutostardanza": {
+        "siningreso": {
           "type": "number"
         },
-        "minutosextras": {
+        "sinsalida": {
           "type": "number"
-        },
-        "estado": {
-          "type": "string",
-          "enum": [
-            "no_laborable",
-            "futuro",
-            "pendiente",
-            "sin_registro",
-            "sin_salida",
-            "en_curso",
-            "tardanza",
-            "completo"
-          ]
-        },
-        "ingreso": {
-          "type": "string",
-          "nullable": true
-        },
-        "salidarefrigerio": {
-          "type": "string",
-          "nullable": true
-        },
-        "retornorefrigerio": {
-          "type": "string",
-          "nullable": true
-        },
-        "salida": {
-          "type": "string",
-          "nullable": true
-        },
-        "salidamarcada": {
-          "type": "string",
-          "nullable": true
-        },
-        "salidacalculada": {
-          "type": "boolean"
-        },
-        "motivoregistro": {
-          "type": "string",
-          "nullable": true
         }
       },
       "required": [
         "fecha",
-        "diasemana",
-        "laborable",
-        "esferiado",
-        "nombreferiado",
-        "programado",
-        "observaciones",
-        "horasextrasautorizadas",
-        "minutoslaborados",
-        "minutosrefrigerio",
-        "refrigerioexcedido",
-        "minutostardanza",
-        "minutosextras",
-        "estado",
-        "ingreso",
-        "salidarefrigerio",
-        "retornorefrigerio",
-        "salida",
-        "salidamarcada",
-        "salidacalculada",
-        "motivoregistro"
+        "trabajadores",
+        "turnoscerrados",
+        "siningreso",
+        "sinsalida"
       ]
     },
     "DashboardCantidadProyectosVigentes": {

@@ -6,30 +6,32 @@ import {
   TIPOS_MARCA_ASISTENCIA,
   type TipoMarcaAsistencia,
 } from '../../../domain/entities/asistencia.entity';
+import { campoMotivo, campoOrden } from './campos-asistencia';
 
 export class MarcarAsistenciaDto {
   static readonly schema: z.ZodType<MarcarAsistenciaDto> =
     defineZodDto<MarcarAsistenciaDto>('MarcarAsistenciaDto', {
+      orden: campoOrden,
       tipo: {
         schema: z.enum(
-          TIPOS_MARCA_ASISTENCIA as [TipoMarcaAsistencia, ...TipoMarcaAsistencia[]],
+          TIPOS_MARCA_ASISTENCIA as [
+            TipoMarcaAsistencia,
+            ...TipoMarcaAsistencia[],
+          ],
         ),
         example: 'ingreso',
         description:
           'Marca a registrar. La hora la pone el servidor (America/Lima).',
       },
-      motivo: {
-        schema: z.string().max(300),
-        optional: true,
-        example: 'Falla de internet',
-        description:
-          'Obligatorio para registrar la salida de un día anterior que quedó sin salida.',
-      },
+      motivo: campoMotivo,
     });
+
+  @ApiProperty({ minimum: 1, maximum: 20, example: 1 })
+  orden: number;
 
   @ApiProperty({ enum: TIPOS_MARCA_ASISTENCIA, example: 'ingreso' })
   tipo: TipoMarcaAsistencia;
 
-  @ApiPropertyOptional({ maxLength: 300, example: 'Falla de internet' })
+  @ApiPropertyOptional({ maxLength: 300 })
   motivo?: string;
 }

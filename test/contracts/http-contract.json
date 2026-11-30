@@ -304,7 +304,12 @@
   "src/presentation/dtos/planificacion/proyectos/estados-planes-query.dto.ts": "deb582733105075bbfe8d7262a33722ed7b2b60c69a8c30f23302b4c061eafb2",
   "src/presentation/dtos/planificacion/proyectos/calendario-plan-query.dto.ts": "3b31972e11e994b2a127aab8cdb099db8e3c32fc44f6ac47ce57c79ebf3bbbc0",
   "src/presentation/dtos/trabajador/asignar-calendario-trabajador.dto.ts": "53cc2feed360f3b6ed365c05c66430eac51effd6c616ca3c4416e7c361f42edd",
-  "src/presentation/controllers/control-asistencia.controller.ts": "9768035617a00034537d781081f9fd2ebdfe57385b7b5e090abb1094c5ef9e4c",
-  "src/presentation/dtos/control-asistencia/marcar-asistencia.dto.ts": "e70d12bbeeafec247bc39ae1b4b362163aa6230a920e54a69baa3dcd6ed07523",
-  "src/presentation/dtos/control-asistencia/asistencia-mes.dto.ts": "3609fa4da1f54527723791d197f09616e87394ae0b334e1836c361b548650828"
+  "src/presentation/controllers/asistencia.controller.ts": "4c105d71c53daced8156f55104aa3ba102f4e8e992379c0ef65c5d38b60016cd",
+  "src/presentation/dtos/asistencia/asistencia-periodo.dto.ts": "ba839b0e9d46103fb2cbbfd990d8ac1a45703be1af5ba2b1d70ffcaa04905cf1",
+  "src/presentation/dtos/asistencia/asistencia-params.dto.ts": "ff7f7ef91f561f5af9c08188a33cfbc8d8563da15c28726f12b864d8c02c308c",
+  "src/presentation/dtos/asistencia/autorizar-extras.dto.ts": "ea3c81a9a432516956d077d2a17011359440a741710dc5a49a9c2ceb880daa5c",
+  "src/presentation/dtos/asistencia/guardar-turnos-dia.dto.ts": "09817442956611845167751807b3c9a0550c490ceec2ebe2e26e62ae203ecc22",
+  "src/presentation/dtos/asistencia/habilitar-turno.dto.ts": "cf3edfafebbfcc8b20ee6293ef83baaf4a0f793d5f41ae5c884782d597c30b33",
+  "src/presentation/dtos/asistencia/marcar-asistencia.dto.ts": "57dc19ec94f9e84b57a9b2177815b9ad409772ac2c5a19a5738192e1b0480f9e",
+  "src/presentation/dtos/asistencia/marcar-turno-extemporaneo.dto.ts": "c8f29bdaf40fdb7aabb2ab06c5180e38c6676a958a4e3f948be5bdb4518feb1e"
 }
