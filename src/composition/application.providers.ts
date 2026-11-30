@@ -70,6 +70,7 @@ import { ExportarAsistenciaPdfUseCase } from '../application/use-cases/asistenci
 import { GuardarComentarioDiaUseCase } from '../application/use-cases/asistencia/guardar-comentario-dia.use-case';
 import { ListarAsistenciaEquipoUseCase } from '../application/use-cases/asistencia/listar-asistencia-equipo.use-case';
 import { ExportarAsistenciaEquipoPdfUseCase } from '../application/use-cases/asistencia/exportar-asistencia-equipo-pdf.use-case';
+import { IMAGENES_REPORTE } from '../application/ports/imagenes-reporte.port';
 import { ListarTrabajadoresAsistenciaUseCase } from '../application/use-cases/asistencia/listar-trabajadores-asistencia.use-case';
 import { ResumenAsistenciaUseCase } from '../application/use-cases/asistencia/resumen-asistencia.use-case';
 import { CerrarDiaAsistenciaUseCase } from '../application/use-cases/asistencia/cerrar-dia-asistencia.use-case';
@@ -615,19 +616,19 @@ const dependencies = new Map<Type<any>, InjectionToken[]>([
   [AutorizarExtrasUseCase, [ASISTENCIA_REPOSITORY]],
   [ObtenerTurnosCalendarioUseCase, [ASISTENCIA_REPOSITORY]],
   [GuardarTurnosDiaUseCase, [ASISTENCIA_REPOSITORY]],
-  [ListarAsistenciaPeriodoUseCase, [ASISTENCIA_REPOSITORY]],
+  [ListarAsistenciaPeriodoUseCase, [ASISTENCIA_REPOSITORY, IMAGENES_REPORTE]],
   [ListarTrabajadoresAsistenciaUseCase, [ASISTENCIA_REPOSITORY]],
   [ResumenAsistenciaUseCase, [ASISTENCIA_REPOSITORY]],
   [CerrarDiaAsistenciaUseCase, [ASISTENCIA_REPOSITORY]],
   [GuardarComentarioDiaUseCase, [ASISTENCIA_REPOSITORY]],
-  [ListarAsistenciaEquipoUseCase, [ASISTENCIA_REPOSITORY]],
+  [ListarAsistenciaEquipoUseCase, [ASISTENCIA_REPOSITORY, IMAGENES_REPORTE]],
   [
     ExportarAsistenciaEquipoPdfUseCase,
-    [ASISTENCIA_REPOSITORY, REPORTE_ASISTENCIA_PDF],
+    [ASISTENCIA_REPOSITORY, REPORTE_ASISTENCIA_PDF, IMAGENES_REPORTE],
   ],
   [
     ExportarAsistenciaPdfUseCase,
-    [ASISTENCIA_REPOSITORY, REPORTE_ASISTENCIA_PDF],
+    [ASISTENCIA_REPOSITORY, REPORTE_ASISTENCIA_PDF, IMAGENES_REPORTE],
   ],
   [ListarFeriadosUseCase, [CALENDARIOS_REPOSITORY]],
   [ObtenerFeriadoUseCase, [CALENDARIOS_REPOSITORY]],

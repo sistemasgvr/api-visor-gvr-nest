@@ -53685,6 +53685,11 @@
               "type": "string",
               "nullable": true
             },
+            "urlfirma": {
+              "type": "string",
+              "nullable": true,
+              "description": "URL guardada de la firma del colaborador (genarchivo)."
+            },
             "empresa": {
               "type": "object",
               "properties": {
@@ -53699,6 +53704,11 @@
                 "direccion": {
                   "type": "string",
                   "nullable": true
+                },
+                "urllogo": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "URL guardada del logo de la empresa."
                 }
               },
               "required": [
@@ -53723,6 +53733,24 @@
             "calendario",
             "empresa"
           ]
+        },
+        "imagenes": {
+          "type": "object",
+          "properties": {
+            "logo": {
+              "type": "string",
+              "nullable": true
+            },
+            "firma": {
+              "type": "string",
+              "nullable": true
+            }
+          },
+          "required": [
+            "logo",
+            "firma"
+          ],
+          "description": "Logo y firma como PNG (data URI) para los reportes; solo si se piden."
         },
         "periodo": {
           "type": "object",

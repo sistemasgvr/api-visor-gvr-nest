@@ -62,11 +62,14 @@ export interface FilaReporteAsistencia {
   estado: string;
   observaciones: string[];
   resaltar: boolean;
+  conFirma: boolean;
 }
 
 export interface DatosReporteAsistencia {
   [clave: string]: unknown;
   titulo: string;
+  logo: string | null;
+  firma: string | null;
   periodo: string;
   etiquetaPeriodo: string;
   mesAnio: string;
@@ -238,12 +241,15 @@ export function mapAsistenciaReporte(
       estado: ESTADOS[dia.estado] ?? dia.estado,
       observaciones: lineasObservacion(dia),
       resaltar: dia.estado === 'incompleto',
+      conFirma: dia.turnos.some((t) => !!t.ingreso),
     };
   });
 
   const colspanTurnos = columnas * 2;
   return {
     titulo: 'REGISTRO DE CONTROL DE ASISTENCIA Y SALIDA',
+    logo: mes.imagenes?.logo ?? null,
+    firma: mes.imagenes?.firma ?? null,
     periodo: nombrePeriodo,
     etiquetaPeriodo: periodo.mescompleto ? 'MES / AÑO:' : 'PERIODO:',
     mesAnio: periodo.mescompleto ? `${nombreMes} - ${periodo.anio}` : rango,

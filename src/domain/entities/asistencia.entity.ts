@@ -134,19 +134,20 @@ export interface AsistenciaPeriodo {
     registraasistencia: boolean;
     idcalendario: number | null;
     calendario: string | null;
+    urlfirma?: string | null;
     empresa: {
       razonsocial: string | null;
       ruc: string | null;
       direccion: string | null;
+      urllogo?: string | null;
     };
   };
+  imagenes?: { logo: string | null; firma: string | null };
   periodo: {
     desde: string;
     hasta: string;
-    /** Año y mes de la fecha inicial. */
     anio: number;
     mes: number;
-    /** true si el rango cubre un mes calendario completo. */
     mescompleto: boolean;
   };
   dias: DiaAsistencia[];

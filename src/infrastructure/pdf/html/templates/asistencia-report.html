@@ -6,7 +6,8 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 7.5pt; color: #101828; }
-    .encabezado { text-align: center; margin-bottom: 8px; }
+    .encabezado { position: relative; text-align: center; margin-bottom: 8px; min-height: 42px; }
+    .encabezado .logo { position: absolute; left: 0; top: 0; max-height: 42px; max-width: 130px; object-fit: contain; }
     .encabezado h1 { font-size: 12pt; letter-spacing: 0.02em; }
     .encabezado p { font-size: 7.5pt; color: #344054; margin-top: 2px; }
     table { width: 100%; border-collapse: collapse; }
@@ -27,8 +28,13 @@
     .registro thead { display: table-header-group; }
     .notas { margin-top: 6px; font-size: 6.8pt; color: #475467; font-style: italic; }
     .notas p + p { margin-top: 2px; }
-    .firmas { display: flex; justify-content: space-around; margin-top: 46px; page-break-inside: avoid; }
-    .firma { width: 34%; border-top: 1px solid #101828; padding-top: 4px; text-align: center; font-weight: 700; font-size: 7.5pt; }
+    .firmas { display: flex; justify-content: space-around; margin-top: 10px; page-break-inside: avoid; }
+    .bloque-firma { width: 34%; }
+    .trazo { height: 46px; display: flex; align-items: flex-end; justify-content: center; }
+    .trazo img { max-height: 46px; max-width: 100%; object-fit: contain; }
+    .registro td.celda-firma { padding: 1px 2px; }
+    .registro td.celda-firma img { display: block; margin: 0 auto; max-height: 16px; max-width: 70px; object-fit: contain; }
+    .firma { width: 100%; border-top: 1px solid #101828; padding-top: 4px; text-align: center; font-weight: 700; font-size: 7.5pt; }
     .vacio { padding: 16px; text-align: center; color: #667085; }
   </style>
 </head>
@@ -36,6 +42,7 @@
 {{#each reportes}}
 <section class="reporte{{#unless @last}} salto{{/unless}}">
   <div class="encabezado">
+    {{#if logo}}<img class="logo" src="{{logo}}" alt="">{{/if}}
     <h1>{{titulo}}</h1>
     <p>BASE LEGAL: DECRETO SUPREMO N° 004-2006-TR Y MODIFICATORIAS (D.S. N° 011-2006-TR)</p>
     <p>PERIODO: {{periodo}} | JORNADA: TURNOS SEGÚN CALENDARIO ASIGNADO (EXCLUYE DÍAS NO LABORABLES Y FERIADOS)</p>
@@ -105,7 +112,7 @@
         <td>{{horasExtras}}</td>
         <td>{{tardanza}}</td>
         <td>{{estado}}</td>
-        <td></td>
+        <td class="celda-firma">{{#if conFirma}}{{#if ../firma}}<img src="{{../firma}}" alt="">{{/if}}{{/if}}</td>
         <td class="obs">{{#each observaciones}}<div>• {{this}}</div>{{/each}}</td>
       </tr>
       {{/each}}
@@ -135,8 +142,14 @@
   </div>
 
   <div class="firmas">
-    <div class="firma">FIRMA DEL TRABAJADOR(A)</div>
-    <div class="firma">V°B° EMPLEADOR / REPRESENTANTE LEGAL</div>
+    <div class="bloque-firma">
+      <div class="trazo"></div>
+      <div class="firma">FIRMA DEL TRABAJADOR(A)</div>
+    </div>
+    <div class="bloque-firma">
+      <div class="trazo"></div>
+      <div class="firma">V°B° EMPLEADOR / REPRESENTANTE LEGAL</div>
+    </div>
   </div>
 </section>
 {{/each}}

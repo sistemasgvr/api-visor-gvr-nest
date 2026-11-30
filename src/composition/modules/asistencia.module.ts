@@ -22,9 +22,12 @@ import { ReporteAsistenciaPdfService } from '../../infrastructure/services/repor
 import { applicationProvider } from '../application.providers';
 import { AuthenticationModule } from './platform/authentication.module';
 import { DatabaseModule } from './platform/database.module';
+import { StorageModule } from './platform/storage.module';
+import { IMAGENES_REPORTE } from '../../application/ports/imagenes-reporte.port';
+import { ImagenesReporteService } from '../../infrastructure/services/imagenes-reporte.service';
 
 @Module({
-  imports: [DatabaseModule, AuthenticationModule],
+  imports: [DatabaseModule, AuthenticationModule, StorageModule],
   controllers: [AsistenciaController],
   providers: [
     { provide: ASISTENCIA_REPOSITORY, useClass: AsistenciaRepository },
@@ -42,6 +45,8 @@ import { DatabaseModule } from './platform/database.module';
     applicationProvider(GuardarComentarioDiaUseCase),
     // HTML_PDF_GENERATOR lo expone PdfModule (global).
     { provide: REPORTE_ASISTENCIA_PDF, useClass: ReporteAsistenciaPdfService },
+    // Logo de la empresa y firma del colaborador para el PDF y el Excel.
+    { provide: IMAGENES_REPORTE, useClass: ImagenesReporteService },
     applicationProvider(ExportarAsistenciaPdfUseCase),
     applicationProvider(ListarAsistenciaEquipoUseCase),
     applicationProvider(ExportarAsistenciaEquipoPdfUseCase),

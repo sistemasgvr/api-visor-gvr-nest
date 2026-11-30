@@ -7,12 +7,17 @@ import { campoFecha } from './campos-asistencia';
 const RANGO =
   'Rango inclusivo de máximo 31 días; un rango invertido o más largo responde 400.';
 
-/** Rango de fechas del registro diario y del PDF. */
 export class AsistenciaPeriodoQueryDto {
   static readonly schema: z.ZodType<AsistenciaPeriodoQueryDto> =
     defineZodDto<AsistenciaPeriodoQueryDto>('AsistenciaPeriodoQueryDto', {
       fechaInicio: { ...campoFecha, example: '2026-11-01' },
       fechaFin: { ...campoFecha, example: '2026-11-30', description: RANGO },
+      imagenes: {
+        schema: z.boolean(),
+        optional: true,
+        coerce: 'boolean',
+        description: 'true agrega el logo de la empresa y la firma en PNG (para el Excel).',
+      },
     });
 
   @ApiProperty({ format: 'date', example: '2026-11-01' })
@@ -20,6 +25,9 @@ export class AsistenciaPeriodoQueryDto {
 
   @ApiProperty({ format: 'date', example: '2026-11-30', description: RANGO })
   fechaFin: string;
+
+  @ApiPropertyOptional({ description: 'true agrega el logo de la empresa y la firma en PNG.' })
+  imagenes?: boolean;
 }
 
 /** Tablero de supervisión: rango de fechas y página de colaboradores. */

@@ -296,6 +296,7 @@ export class AsistenciaController {
         request.granularScopes?.[VER] ?? [],
         query.fechaInicio,
         query.fechaFin,
+        query.imagenes ?? false,
       ),
     );
   }
@@ -342,6 +343,7 @@ export class AsistenciaController {
         null,
         query.fechaInicio,
         query.fechaFin,
+        query.imagenes ?? false,
       ),
     );
   }
@@ -409,6 +411,7 @@ export class AsistenciaController {
         params.idTrabajador,
         query.fechaInicio,
         query.fechaFin,
+        query.imagenes ?? false,
       ),
     );
   }
