@@ -69,12 +69,14 @@ export class AsistenciaRepository implements IAsistenciaRepository {
     idTrabajador: number,
     orden: number,
     motivo: string | null,
+    horaIngreso: string | null = null,
   ) {
     return this.call<DiaAsistencia>('asis_HabilitarTurno', [
       idUsuario,
       idTrabajador,
       orden,
       motivo,
+      horaIngreso,
     ]);
   }
 
@@ -113,6 +115,20 @@ export class AsistenciaRepository implements IAsistenciaRepository {
       entrada.diaSemana,
       // jsonb: el driver convertiría un arreglo JS en un arreglo de PostgreSQL.
       JSON.stringify(entrada.turnos),
+    ]);
+  }
+
+  guardarComentarioDia(
+    idUsuario: number,
+    idTrabajador: number,
+    fecha: string,
+    texto: string,
+  ) {
+    return this.call<DiaAsistencia>('asis_GuardarObservacionDia', [
+      idUsuario,
+      idTrabajador,
+      fecha,
+      texto,
     ]);
   }
 

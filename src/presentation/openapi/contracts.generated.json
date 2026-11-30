@@ -41100,7 +41100,7 @@
       "contextual": false,
       "permission": [],
       "source": "src/presentation/controllers/asistencia.controller.ts",
-      "summary": "Re-habilitar el turno de hoy de un colaborador bloqueado por tardanza (marca su ingreso con la hora actual)"
+      "summary": "Re-habilitar el turno de hoy de un colaborador bloqueado por tardanza (marca su ingreso con la hora indicada o la actual)"
     },
     "AsistenciaController_marcarTurnoExtemporaneo": {
       "controller": "AsistenciaController",
@@ -41184,6 +41184,56 @@
       "permission": [],
       "source": "src/presentation/controllers/asistencia.controller.ts",
       "summary": "Autorizar (o revocar con 0) minutos de horas extras de un colaborador en una fecha"
+    },
+    "AsistenciaController_guardarComentarioDia": {
+      "controller": "AsistenciaController",
+      "method": "guardarComentarioDia",
+      "verb": "put",
+      "status": 200,
+      "response": {
+        "type": "object",
+        "required": [
+          "data",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DiaAsistencia"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              200
+            ],
+            "example": 200
+          }
+        }
+      },
+      "params": [
+        {
+          "kind": "Param",
+          "schema": {
+            "$ref": "#/components/schemas/ComentarioDiaParamsDto"
+          },
+          "required": true,
+          "source": "@Param() params: ComentarioDiaParamsDto"
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/GuardarComentarioDiaDto"
+      },
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": true,
+      "contextual": false,
+      "permission": [],
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Guardar (o borrar con texto vacío) el comentario del día de un colaborador"
     },
     "AsistenciaController_obtenerTurnosCalendario": {
       "controller": "AsistenciaController",
@@ -41292,6 +41342,94 @@
       ],
       "source": "src/presentation/controllers/asistencia.controller.ts",
       "summary": "Reemplazar los turnos de asistencia de un día de la semana del calendario"
+    },
+    "AsistenciaController_listarRegistroEquipo": {
+      "controller": "AsistenciaController",
+      "method": "listarRegistroEquipo",
+      "verb": "get",
+      "status": 200,
+      "response": {
+        "type": "object",
+        "required": [
+          "data",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AsistenciaPeriodo"
+            }
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              200
+            ],
+            "example": 200
+          }
+        }
+      },
+      "params": [
+        {
+          "kind": "Query",
+          "schema": {
+            "$ref": "#/components/schemas/AsistenciaPeriodoQueryDto"
+          },
+          "required": true,
+          "source": "@Query() query: AsistenciaPeriodoQueryDto"
+        }
+      ],
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": true,
+      "contextual": false,
+      "permission": [
+        {
+          "mode": "RequireScopedPermission",
+          "codes": "VER"
+        }
+      ],
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Registro por turnos de todos los colaboradores del alcance en un rango (máximo 31 días)"
+    },
+    "AsistenciaController_exportarPdfEquipo": {
+      "controller": "AsistenciaController",
+      "method": "exportarPdfEquipo",
+      "verb": "get",
+      "status": 200,
+      "response": {
+        "type": "string",
+        "format": "binary"
+      },
+      "params": [
+        {
+          "kind": "Query",
+          "schema": {
+            "$ref": "#/components/schemas/AsistenciaPeriodoQueryDto"
+          },
+          "required": true,
+          "source": "@Query() query: AsistenciaPeriodoQueryDto"
+        }
+      ],
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": true,
+      "contextual": false,
+      "permission": [
+        {
+          "mode": "RequireScopedPermission",
+          "codes": "VER"
+        }
+      ],
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Registro de asistencia de todo el equipo en un solo PDF (D.S. 004-2006-TR)"
     },
     "AsistenciaController_listarRegistroPropio": {
       "controller": "AsistenciaController",
@@ -53129,6 +53267,20 @@
           "type": "string",
           "nullable": true
         },
+        "comentario": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/ComentarioDiaAsistencia"
+            }
+          ],
+          "nullable": true
+        },
+        "eventos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/EventoDiaAsistencia"
+          }
+        },
         "estado": {
           "type": "string",
           "enum": [
@@ -53172,6 +53324,8 @@
         "horasextrasautorizadas",
         "minutosextrasautorizados",
         "observaciones",
+        "comentario",
+        "eventos",
         "estado"
       ]
     },
@@ -53315,6 +53469,68 @@
         "puedesalida",
         "puedehabilitar",
         "estado"
+      ]
+    },
+    "ComentarioDiaAsistencia": {
+      "type": "object",
+      "properties": {
+        "texto": {
+          "type": "string"
+        },
+        "por": {
+          "type": "string",
+          "nullable": true
+        },
+        "fecha": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "texto",
+        "por",
+        "fecha"
+      ]
+    },
+    "EventoDiaAsistencia": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "sin_ingreso",
+            "sin_salida",
+            "rehabilitado",
+            "corregido",
+            "nota",
+            "extras"
+          ]
+        },
+        "turno": {
+          "type": "number"
+        },
+        "por": {
+          "type": "string",
+          "nullable": true
+        },
+        "fecha": {
+          "type": "string",
+          "nullable": true
+        },
+        "minutos": {
+          "type": "number",
+          "nullable": true
+        },
+        "motivo": {
+          "type": "string",
+          "nullable": true
+        },
+        "automatico": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "tipo"
       ]
     },
     "TurnosCalendario": {

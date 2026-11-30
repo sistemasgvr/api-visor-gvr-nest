@@ -14,6 +14,9 @@ import { ExportarAsistenciaPdfUseCase } from '../../application/use-cases/asiste
 import { ListarTrabajadoresAsistenciaUseCase } from '../../application/use-cases/asistencia/listar-trabajadores-asistencia.use-case';
 import { ResumenAsistenciaUseCase } from '../../application/use-cases/asistencia/resumen-asistencia.use-case';
 import { CerrarDiaAsistenciaUseCase } from '../../application/use-cases/asistencia/cerrar-dia-asistencia.use-case';
+import { GuardarComentarioDiaUseCase } from '../../application/use-cases/asistencia/guardar-comentario-dia.use-case';
+import { ListarAsistenciaEquipoUseCase } from '../../application/use-cases/asistencia/listar-asistencia-equipo.use-case';
+import { ExportarAsistenciaEquipoPdfUseCase } from '../../application/use-cases/asistencia/exportar-asistencia-equipo-pdf.use-case';
 import { REPORTE_ASISTENCIA_PDF } from '../../application/ports/reporte-asistencia-pdf.port';
 import { ReporteAsistenciaPdfService } from '../../infrastructure/services/reporte-asistencia-pdf.service';
 import { applicationProvider } from '../application.providers';
@@ -36,9 +39,12 @@ import { DatabaseModule } from './platform/database.module';
     applicationProvider(ListarTrabajadoresAsistenciaUseCase),
     applicationProvider(ResumenAsistenciaUseCase),
     applicationProvider(CerrarDiaAsistenciaUseCase),
+    applicationProvider(GuardarComentarioDiaUseCase),
     // HTML_PDF_GENERATOR lo expone PdfModule (global).
     { provide: REPORTE_ASISTENCIA_PDF, useClass: ReporteAsistenciaPdfService },
     applicationProvider(ExportarAsistenciaPdfUseCase),
+    applicationProvider(ListarAsistenciaEquipoUseCase),
+    applicationProvider(ExportarAsistenciaEquipoPdfUseCase),
   ],
 })
 export class AsistenciaModule {}

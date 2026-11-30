@@ -60,7 +60,7 @@ export interface FilaReporteAsistencia {
   horasExtras: string;
   tardanza: string;
   estado: string;
-  observaciones: string;
+  observaciones: string[];
   resaltar: boolean;
 }
 
@@ -157,27 +157,51 @@ export function horarioBase(dias: DiaAsistencia[]): string {
     .join(' | ');
 }
 
-export function observacionDia(dia: DiaAsistencia): string {
-  const partes: string[] = [];
-  const varios = dia.turnos.length > 1;
-  for (const t of dia.turnos) {
-    const turno = varios ? `T${t.orden}: ` : '';
-    if (t.truncado)
-      partes.push(`${turno}Turno recortado por excepción del calendario`);
-    if (t.estado === 'incompleto')
-      partes.push(
-        `${turno}${t.ingreso ? 'Sin salida' : 'Sin ingreso'}${t.incompleto ? ' (cierre automático)' : ''}`,
-      );
-    if (t.habilitado && !t.extemporaneo)
-      partes.push(
-        `${turno}Re-habilitado${t.habilitadopor ? ` por ${t.habilitadopor}` : ''}, tardanza perdonada`,
-      );
-    if (t.extemporaneo) partes.push(`${turno}Corrección manual`);
-    // El motivo de una re-habilitación o corrección ya se guarda en las observaciones del turno.
-    if (t.observaciones) partes.push(`${turno}${t.observaciones}`);
+/**
+ * Observaciones de un día, una línea por hecho, a partir de los eventos que arma SQL
+ * (asis_DiaTrabajadorJson) y el comentario del supervisor al final. Mismos textos que
+ * lineasObservacion del front (Excel).
+ */
+export function lineasObservacion(dia: DiaAsistencia): string[] {
+  const lineas: string[] = dia.turnos
+    .filter((t) => t.truncado)
+    .map((t) => `T${t.orden}: turno recortado por excepción del calendario`);
+  const eventos = dia.eventos ?? [];
+  const sinIngreso = eventos.filter((e) => e.tipo === 'sin_ingreso');
+  const sinMarcas =
+    dia.turnos.length > 0 && sinIngreso.length === dia.turnos.length;
+  if (sinMarcas) lineas.push('Sin marcas en el día');
+  const motivo = (m?: string | null) => (m ? `: «${m}»` : '');
+  for (const e of eventos) {
+    const turno = `T${e.turno ?? ''}`;
+    switch (e.tipo) {
+      case 'sin_ingreso':
+      case 'sin_salida':
+        if (sinMarcas) break;
+        lineas.push(
+          `${turno}: ${e.tipo === 'sin_ingreso' ? 'sin ingreso' : 'sin salida'}${e.automatico ? ' (cierre automático)' : ''}`,
+        );
+        break;
+      case 'rehabilitado':
+        lineas.push(
+          `${turno} re-habilitado por ${e.por ?? '—'}${motivo(e.motivo)}${e.minutos ? ` (${e.minutos} min perdonados)` : ''}`,
+        );
+        break;
+      case 'corregido':
+        lineas.push(`${turno} corregido por ${e.por ?? '—'}${motivo(e.motivo)}`);
+        break;
+      case 'nota':
+        if (e.motivo) lineas.push(`${turno}: ${e.motivo}`);
+        break;
+      case 'extras':
+        lineas.push(
+          `Extras autorizadas por ${e.por ?? '—'}: ${horasMinutos(e.minutos ?? 0)}${e.motivo ? ` «${e.motivo}»` : ''}`,
+        );
+        break;
+    }
   }
-  if (dia.observaciones) partes.push(dia.observaciones);
-  return partes.join('. ');
+  if (dia.comentario?.texto) lineas.push(`Comentario: ${dia.comentario.texto}`);
+  return lineas;
 }
 
 export function mapAsistenciaReporte(
@@ -212,7 +236,7 @@ export function mapAsistenciaReporte(
       horasExtras: futuro ? '' : horasMinutos(dia.minutosextras),
       tardanza: futuro ? '' : tardanzaTexto(dia.turnos),
       estado: ESTADOS[dia.estado] ?? dia.estado,
-      observaciones: observacionDia(dia),
+      observaciones: lineasObservacion(dia),
       resaltar: dia.estado === 'incompleto',
     };
   });

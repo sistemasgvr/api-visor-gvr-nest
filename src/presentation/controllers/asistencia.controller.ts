@@ -35,6 +35,9 @@ import { ExportarAsistenciaPdfUseCase } from '../../application/use-cases/asiste
 import { ListarTrabajadoresAsistenciaUseCase } from '../../application/use-cases/asistencia/listar-trabajadores-asistencia.use-case';
 import { ResumenAsistenciaUseCase } from '../../application/use-cases/asistencia/resumen-asistencia.use-case';
 import { CerrarDiaAsistenciaUseCase } from '../../application/use-cases/asistencia/cerrar-dia-asistencia.use-case';
+import { GuardarComentarioDiaUseCase } from '../../application/use-cases/asistencia/guardar-comentario-dia.use-case';
+import { ListarAsistenciaEquipoUseCase } from '../../application/use-cases/asistencia/listar-asistencia-equipo.use-case';
+import { ExportarAsistenciaEquipoPdfUseCase } from '../../application/use-cases/asistencia/exportar-asistencia-equipo-pdf.use-case';
 import { JwtAuthGuard } from '../../infrastructure/auth/jwt-auth.guard';
 import {
   AuthenticatedAccess,
@@ -57,6 +60,10 @@ import {
   ResumenAsistenciaQueryDto,
 } from '../dtos/asistencia/asistencia-periodo.dto';
 import {
+  ComentarioDiaParamsDto,
+  GuardarComentarioDiaDto,
+} from '../dtos/asistencia/guardar-comentario-dia.dto';
+import {
   CerrarDiaCronQueryDto,
   TurnosCalendarioParamsDto,
   TurnosDiaParamsDto,
@@ -66,6 +73,7 @@ const VER = 'asistencia.registro.ver';
 const HABILITAR_TURNO = 'asistencia.registro.habilitar_turno';
 const HABILITAR_TURNO_PASADO = 'asistencia.registro.habilitar_turno_pasado';
 const HABILITAR_HORAS_EXTRAS = 'asistencia.registro.habilitar_horas_extras';
+const COMENTAR = 'asistencia.registro.comentar';
 const CONFIGURAR_TURNOS = 'asistencia.turnos.configurar';
 
 /**
@@ -92,6 +100,9 @@ export class AsistenciaController {
     private readonly listarTrabajadoresUseCase: ListarTrabajadoresAsistenciaUseCase,
     private readonly resumenUseCase: ResumenAsistenciaUseCase,
     private readonly cerrarDiaUseCase: CerrarDiaAsistenciaUseCase,
+    private readonly guardarComentarioDiaUseCase: GuardarComentarioDiaUseCase,
+    private readonly listarEquipoUseCase: ListarAsistenciaEquipoUseCase,
+    private readonly exportarEquipoPdfUseCase: ExportarAsistenciaEquipoPdfUseCase,
     private readonly configService: ConfigService,
   ) {}
 
@@ -140,7 +151,7 @@ export class AsistenciaController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:
-      'Re-habilitar el turno de hoy de un colaborador bloqueado por tardanza (marca su ingreso con la hora actual)',
+      'Re-habilitar el turno de hoy de un colaborador bloqueado por tardanza (marca su ingreso con la hora indicada o la actual)',
   })
   @RequireWorkerPermission(HABILITAR_TURNO, 'body')
   async habilitarTurno(
@@ -153,6 +164,7 @@ export class AsistenciaController {
         data.idTrabajador,
         data.orden,
         data.motivo,
+        data.horaIngreso,
       ),
       'Turno re-habilitado',
     );
@@ -208,6 +220,29 @@ export class AsistenciaController {
     );
   }
 
+  @Put('trabajadores/:idTrabajador/dias/:fecha/comentario')
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary:
+      'Guardar (o borrar con texto vacío) el comentario del día de un colaborador',
+  })
+  @RequireWorkerPermission(COMENTAR)
+  async guardarComentarioDia(
+    @ActorId() idUsuario: number,
+    @Param() params: ComentarioDiaParamsDto,
+    @Body() data: GuardarComentarioDiaDto,
+  ) {
+    return ApiResponseDto.success(
+      await this.guardarComentarioDiaUseCase.execute(
+        idUsuario,
+        params.idTrabajador,
+        params.fecha,
+        data.texto,
+      ),
+      data.texto.trim() ? 'Comentario guardado' : 'Comentario eliminado',
+    );
+  }
+
   @Get('calendarios/:idCalendario/turnos')
   @UseGuards(JwtAuthGuard)
   @ApiOperation({
@@ -240,6 +275,53 @@ export class AsistenciaController {
         data.turnos,
       ),
       'Turnos guardados',
+    );
+  }
+
+  @Get('registro/equipo')
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary:
+      'Registro por turnos de todos los colaboradores del alcance en un rango (máximo 31 días)',
+  })
+  @RequireScopedPermission(VER)
+  async listarRegistroEquipo(
+    @ActorId() idUsuario: number,
+    @Req() request: Request & { granularScopes?: GranularScopesByCode },
+    @Query() query: AsistenciaPeriodoQueryDto,
+  ) {
+    return ApiResponseDto.success(
+      await this.listarEquipoUseCase.execute(
+        idUsuario,
+        request.granularScopes?.[VER] ?? [],
+        query.fechaInicio,
+        query.fechaFin,
+      ),
+    );
+  }
+
+  @Get('registro/equipo/pdf')
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary:
+      'Registro de asistencia de todo el equipo en un solo PDF (D.S. 004-2006-TR)',
+  })
+  @ApiProduces('application/pdf')
+  @RequireScopedPermission(VER)
+  async exportarPdfEquipo(
+    @ActorId() idUsuario: number,
+    @Req() request: Request & { granularScopes?: GranularScopesByCode },
+    @Query() query: AsistenciaPeriodoQueryDto,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    return this.archivoPdf(
+      response,
+      await this.exportarEquipoPdfUseCase.execute(
+        idUsuario,
+        request.granularScopes?.[VER] ?? [],
+        query.fechaInicio,
+        query.fechaFin,
+      ),
     );
   }
 

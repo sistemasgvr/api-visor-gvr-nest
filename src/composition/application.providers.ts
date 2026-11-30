@@ -67,6 +67,9 @@ import { ObtenerTurnosCalendarioUseCase } from '../application/use-cases/asisten
 import { GuardarTurnosDiaUseCase } from '../application/use-cases/asistencia/guardar-turnos-dia.use-case';
 import { ListarAsistenciaPeriodoUseCase } from '../application/use-cases/asistencia/listar-asistencia-periodo.use-case';
 import { ExportarAsistenciaPdfUseCase } from '../application/use-cases/asistencia/exportar-asistencia-pdf.use-case';
+import { GuardarComentarioDiaUseCase } from '../application/use-cases/asistencia/guardar-comentario-dia.use-case';
+import { ListarAsistenciaEquipoUseCase } from '../application/use-cases/asistencia/listar-asistencia-equipo.use-case';
+import { ExportarAsistenciaEquipoPdfUseCase } from '../application/use-cases/asistencia/exportar-asistencia-equipo-pdf.use-case';
 import { ListarTrabajadoresAsistenciaUseCase } from '../application/use-cases/asistencia/listar-trabajadores-asistencia.use-case';
 import { ResumenAsistenciaUseCase } from '../application/use-cases/asistencia/resumen-asistencia.use-case';
 import { CerrarDiaAsistenciaUseCase } from '../application/use-cases/asistencia/cerrar-dia-asistencia.use-case';
@@ -616,6 +619,12 @@ const dependencies = new Map<Type<any>, InjectionToken[]>([
   [ListarTrabajadoresAsistenciaUseCase, [ASISTENCIA_REPOSITORY]],
   [ResumenAsistenciaUseCase, [ASISTENCIA_REPOSITORY]],
   [CerrarDiaAsistenciaUseCase, [ASISTENCIA_REPOSITORY]],
+  [GuardarComentarioDiaUseCase, [ASISTENCIA_REPOSITORY]],
+  [ListarAsistenciaEquipoUseCase, [ASISTENCIA_REPOSITORY]],
+  [
+    ExportarAsistenciaEquipoPdfUseCase,
+    [ASISTENCIA_REPOSITORY, REPORTE_ASISTENCIA_PDF],
+  ],
   [
     ExportarAsistenciaPdfUseCase,
     [ASISTENCIA_REPOSITORY, REPORTE_ASISTENCIA_PDF],

@@ -95,6 +95,7 @@ import '../dtos/acc/visor-marca-revision/visor-marca-revision.dto';
 import '../dtos/asistencia/asistencia-params.dto';
 import '../dtos/asistencia/asistencia-periodo.dto';
 import '../dtos/asistencia/autorizar-extras.dto';
+import '../dtos/asistencia/guardar-comentario-dia.dto';
 import '../dtos/asistencia/guardar-turnos-dia.dto';
 import '../dtos/asistencia/habilitar-turno.dto';
 import '../dtos/asistencia/marcar-asistencia.dto';

@@ -56,6 +56,32 @@ export interface TurnoAsistencia {
   estado: EstadoTurnoAsistencia;
 }
 
+/** Comentario del día que deja un supervisor (asisdia.observaciones). */
+export interface ComentarioDiaAsistencia {
+  texto: string;
+  por: string | null;
+  fecha: string | null;
+}
+
+export type TipoEventoDia =
+  | 'sin_ingreso'
+  | 'sin_salida'
+  | 'rehabilitado'
+  | 'corregido'
+  | 'nota'
+  | 'extras';
+
+/** Hecho del día para las observaciones (lo arma asis_DiaTrabajadorJson). */
+export interface EventoDiaAsistencia {
+  tipo: TipoEventoDia;
+  turno?: number;
+  por?: string | null;
+  fecha?: string | null;
+  minutos?: number | null;
+  motivo?: string | null;
+  automatico?: boolean;
+}
+
 export interface DiaAsistencia {
   fecha: string;
   diasemana: number;
@@ -76,6 +102,8 @@ export interface DiaAsistencia {
   horasextrasautorizadas: boolean;
   minutosextrasautorizados: number | null;
   observaciones: string | null;
+  comentario: ComentarioDiaAsistencia | null;
+  eventos: EventoDiaAsistencia[];
   estado: EstadoDiaAsistencia;
   /** Aviso del marcado (por ejemplo, salida sin autorización de horas extras). */
   aviso?: string | null;

@@ -46,16 +46,25 @@ export interface IAsistenciaRepository {
     tipo: TipoMarcaAsistencia,
     motivo: string | null,
   ): Promise<DiaAsistencia>;
+  /** horaIngreso "HH:MM" que indica el supervisor; null = la hora actual. */
   habilitarTurno(
     idUsuario: number,
     idTrabajador: number,
     orden: number,
     motivo: string | null,
+    horaIngreso?: string | null,
   ): Promise<DiaAsistencia>;
   marcarTurnoExtemporaneo(
     entrada: MarcarTurnoExtemporaneoEntrada,
   ): Promise<DiaAsistencia>;
   autorizarExtras(entrada: AutorizarExtrasEntrada): Promise<DiaAsistencia>;
+  /** Reemplaza el comentario del día; un texto vacío lo borra. */
+  guardarComentarioDia(
+    idUsuario: number,
+    idTrabajador: number,
+    fecha: string,
+    texto: string,
+  ): Promise<DiaAsistencia>;
   obtenerTurnosCalendario(idCalendario: number): Promise<TurnosCalendario>;
   guardarTurnosDia(entrada: GuardarTurnosDiaEntrada): Promise<TurnosCalendario>;
   /** Rango de fechas inclusivo (máximo 31 días; lo valida SQL). */

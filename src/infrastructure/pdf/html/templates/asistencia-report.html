@@ -23,6 +23,7 @@
     .registro tr.total td { background: #f2f4f7; font-weight: 700; }
     .registro tr.total td.texto { text-align: right; }
     .registro tr { page-break-inside: avoid; }
+    .reporte.salto { page-break-after: always; }
     .registro thead { display: table-header-group; }
     .notas { margin-top: 6px; font-size: 6.8pt; color: #475467; font-style: italic; }
     .notas p + p { margin-top: 2px; }
@@ -32,6 +33,8 @@
   </style>
 </head>
 <body>
+{{#each reportes}}
+<section class="reporte{{#unless @last}} salto{{/unless}}">
   <div class="encabezado">
     <h1>{{titulo}}</h1>
     <p>BASE LEGAL: DECRETO SUPREMO N° 004-2006-TR Y MODIFICATORIAS (D.S. N° 011-2006-TR)</p>
@@ -103,7 +106,7 @@
         <td>{{tardanza}}</td>
         <td>{{estado}}</td>
         <td></td>
-        <td class="obs">{{observaciones}}</td>
+        <td class="obs">{{#each observaciones}}<div>• {{this}}</div>{{/each}}</td>
       </tr>
       {{/each}}
       {{#if sinFilas}}
@@ -135,5 +138,7 @@
     <div class="firma">FIRMA DEL TRABAJADOR(A)</div>
     <div class="firma">V°B° EMPLEADOR / REPRESENTANTE LEGAL</div>
   </div>
+</section>
+{{/each}}
 </body>
 </html>
