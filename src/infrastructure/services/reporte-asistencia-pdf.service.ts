@@ -1,4 +1,6 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { AsistenciaPeriodo } from '../../domain/entities/asistencia.entity';
 import { formatLimaDate } from '../../domain/utils/lima-date.util';
 import {
@@ -14,10 +16,6 @@ import {
   nombreArchivoAsistencia,
 } from '../pdf/mappers/asistencia-report.mapper';
 
-/**
- * Registro de asistencia con la plantilla HTML asistencia-report (A4 horizontal). La plantilla
- * recorre `reportes`: uno para el registro individual, uno por colaborador para el del equipo.
- */
 @Injectable()
 export class ReporteAsistenciaPdfService implements ReporteAsistenciaPdfPort {
   constructor(
@@ -51,7 +49,14 @@ export class ReporteAsistenciaPdfService implements ReporteAsistenciaPdfPort {
       minute: '2-digit',
       hourCycle: 'h23',
     });
-    const reportes = meses.map((mes) => mapAsistenciaReporte(mes, generado));
+    const firmaEmpleador = this.firmaEmpleador();
+    const reportes = meses.map((mes) => {
+      const datos = mapAsistenciaReporte(mes, generado);
+      return {
+        ...datos,
+        firmaEmpleador: datos.conFirmaEmpleador ? firmaEmpleador : null,
+      };
+    });
     return this.htmlPdf.renderPdfFromTemplate(
       'asistencia-report',
       {
@@ -65,5 +70,22 @@ export class ReporteAsistenciaPdfService implements ReporteAsistenciaPdfPort {
         margin: { top: '10mm', right: '10mm', bottom: '12mm', left: '10mm' },
       },
     );
+  }
+
+  private firmaEmpleadorCache: string | null | undefined;
+
+  /** Firma de RR. HH. de GVR (templates/img), leída una vez como data URI. */
+  private firmaEmpleador(): string | null {
+    if (this.firmaEmpleadorCache !== undefined) return this.firmaEmpleadorCache;
+    try {
+      const archivo = join(__dirname, '../pdf/html/templates/img/firma-empleador-gvr.png');
+      this.firmaEmpleadorCache = `data:image/png;base64,${readFileSync(archivo).toString('base64')}`;
+    } catch (error) {
+      new Logger(ReporteAsistenciaPdfService.name).warn(
+        `Sin firma del empleador para el PDF: ${(error as Error).message}`,
+      );
+      this.firmaEmpleadorCache = null;
+    }
+    return this.firmaEmpleadorCache;
   }
 }

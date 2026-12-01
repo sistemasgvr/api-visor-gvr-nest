@@ -30,6 +30,8 @@
     .notas p + p { margin-top: 2px; }
     .firmas { display: flex; justify-content: space-around; margin-top: 10px; page-break-inside: avoid; }
     .bloque-firma { width: 34%; }
+    .firma-empleador { display: flex; justify-content: center; align-items: flex-end; }
+    .firma-empleador img { max-height: 110px; max-width: 100%; object-fit: contain; }
     .trazo { height: 46px; display: flex; align-items: flex-end; justify-content: center; }
     .trazo img { max-height: 46px; max-width: 100%; object-fit: contain; }
     .registro td.celda-firma { padding: 1px 2px; }
@@ -146,10 +148,14 @@
       <div class="trazo"></div>
       <div class="firma">FIRMA DEL TRABAJADOR(A)</div>
     </div>
+    {{#if firmaEmpleador}}
+    <div class="bloque-firma firma-empleador"><img src="{{firmaEmpleador}}" alt="Firma de Recursos Humanos"></div>
+    {{else}}
     <div class="bloque-firma">
       <div class="trazo"></div>
       <div class="firma">V°B° EMPLEADOR / REPRESENTANTE LEGAL</div>
     </div>
+    {{/if}}
   </div>
 </section>
 {{/each}}
