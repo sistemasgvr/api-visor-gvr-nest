@@ -28,6 +28,8 @@ export interface TurnoAsistencia {
   orden: number;
   nombre: string;
   horaentrada: string;
+  /** Hora desde la que se puede marcar el ingreso (1 hora antes de la entrada). */
+  apertura: string;
   horasalida: string;
   minutosrefrigerio: number;
   minutostolerancia: number;
