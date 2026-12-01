@@ -39,6 +39,7 @@ function pickStr(
   if (!row) return null;
   const v = row[key] ?? row[key.toLowerCase()];
   if (v == null) return null;
+  if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : v.toISOString();
   const s = String(v).trim();
   return s.length > 0 ? s : null;
 }
