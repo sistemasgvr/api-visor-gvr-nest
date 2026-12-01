@@ -5,10 +5,6 @@ import type {
   TurnoAsistencia,
 } from '../../../domain/entities/asistencia.entity';
 
-/**
- * Adapta la asistencia mensual por turnos a los datos de la plantilla asistencia-report.
- * Función pura: sin consultas ni zona horaria del servidor (las fechas llegan como YYYY-MM-DD).
- */
 
 const DIAS = [
   'LUNES',
@@ -45,6 +41,8 @@ const ESTADOS: Record<EstadoDiaAsistencia, string> = {
 };
 const VACIO = '—';
 
+export const RUC_GVR = '20605258507';
+
 export interface CeldaTurnoReporte {
   ingreso: string;
   salida: string;
@@ -70,6 +68,7 @@ export interface DatosReporteAsistencia {
   titulo: string;
   logo: string | null;
   firma: string | null;
+  conFirmaEmpleador: boolean;
   periodo: string;
   etiquetaPeriodo: string;
   mesAnio: string;
@@ -249,6 +248,8 @@ export function mapAsistenciaReporte(
   return {
     titulo: 'REGISTRO DE CONTROL DE ASISTENCIA Y SALIDA',
     logo: mes.imagenes?.logo ?? null,
+    // Firma de RR. HH. de GVR: solo en reportes de colaboradores de GVR (RUC propio).
+    conFirmaEmpleador: trabajador.empresa.ruc === RUC_GVR,
     firma: mes.imagenes?.firma ?? null,
     periodo: nombrePeriodo,
     etiquetaPeriodo: periodo.mescompleto ? 'MES / AÑO:' : 'PERIODO:',

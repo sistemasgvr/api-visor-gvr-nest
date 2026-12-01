@@ -53687,8 +53687,7 @@
             },
             "urlfirma": {
               "type": "string",
-              "nullable": true,
-              "description": "URL guardada de la firma del colaborador (genarchivo)."
+              "nullable": true
             },
             "empresa": {
               "type": "object",
@@ -53707,8 +53706,7 @@
                 },
                 "urllogo": {
                   "type": "string",
-                  "nullable": true,
-                  "description": "URL guardada del logo de la empresa."
+                  "nullable": true
                 }
               },
               "required": [
@@ -53749,8 +53747,7 @@
           "required": [
             "logo",
             "firma"
-          ],
-          "description": "Logo y firma como PNG (data URI) para los reportes; solo si se piden."
+          ]
         },
         "periodo": {
           "type": "object",
@@ -53762,15 +53759,13 @@
               "type": "string"
             },
             "anio": {
-              "type": "number",
-              "description": "Año y mes de la fecha inicial."
+              "type": "number"
             },
             "mes": {
               "type": "number"
             },
             "mescompleto": {
-              "type": "boolean",
-              "description": "true si el rango cubre un mes calendario completo."
+              "type": "boolean"
             }
           },
           "required": [
