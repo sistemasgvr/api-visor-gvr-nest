@@ -30,7 +30,6 @@ export class AsistenciaPeriodoQueryDto {
   imagenes?: boolean;
 }
 
-/** Tablero de supervisión: rango de fechas y página de colaboradores. */
 export class ResumenAsistenciaQueryDto {
   static readonly schema: z.ZodType<ResumenAsistenciaQueryDto> =
     defineZodDto<ResumenAsistenciaQueryDto>('ResumenAsistenciaQueryDto', {

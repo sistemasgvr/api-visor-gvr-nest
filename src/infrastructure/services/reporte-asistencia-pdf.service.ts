@@ -74,7 +74,6 @@ export class ReporteAsistenciaPdfService implements ReporteAsistenciaPdfPort {
 
   private firmaEmpleadorCache: string | null | undefined;
 
-  /** Firma de RR. HH. de GVR (templates/img), leída una vez como data URI. */
   private firmaEmpleador(): string | null {
     if (this.firmaEmpleadorCache !== undefined) return this.firmaEmpleadorCache;
     try {

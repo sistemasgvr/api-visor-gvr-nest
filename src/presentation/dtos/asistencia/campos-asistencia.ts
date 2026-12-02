@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { isoDate } from '../../validation/zod-dto';
 
-/** Campos compartidos por los DTO de asistencia. */
 export const HORA_HH_MM = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
 
 export const campoIdTrabajador = {

@@ -10,10 +10,6 @@ export class ListarAsistenciaEquipoUseCase {
     private readonly imagenes: ImagenesReportePort,
   ) {}
 
-  /**
-   * Registro por turnos de todo el equipo visible (mismo alcance que el tablero:
-   * asistencia.registro.ver)
-   */
   async execute(
     idUsuario: number,
     alcances: readonly AuthorizationScope[],

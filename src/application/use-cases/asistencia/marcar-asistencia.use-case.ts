@@ -9,7 +9,6 @@ import { textoOpcional } from './texto-opcional.util';
 export class MarcarAsistenciaUseCase {
   constructor(private readonly repository: IAsistenciaRepository) {}
 
-  /** La hora la pone el servidor; el cliente solo indica el turno y la marca. */
   execute(
     idUsuario: number,
     orden: number,

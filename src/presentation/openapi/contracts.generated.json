@@ -41100,7 +41100,132 @@
       "contextual": false,
       "permission": [],
       "source": "src/presentation/controllers/asistencia.controller.ts",
-      "summary": "Re-habilitar el turno de hoy de un colaborador bloqueado por tardanza (marca su ingreso con la hora indicada o la actual)"
+      "summary": "Re-habilitar un turno de hoy para que el colaborador lo registre con horas manuales"
+    },
+    "AsistenciaController_habilitarTurnoPasado": {
+      "controller": "AsistenciaController",
+      "method": "habilitarTurnoPasado",
+      "verb": "post",
+      "status": 200,
+      "response": {
+        "type": "object",
+        "required": [
+          "data",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DiaAsistencia"
+          },
+          "message": {
+            "type": "string",
+            "example": "Turno re-habilitado"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              200
+            ],
+            "example": 200
+          }
+        }
+      },
+      "params": [],
+      "body": {
+        "$ref": "#/components/schemas/HabilitarTurnoPasadoDto"
+      },
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": true,
+      "contextual": false,
+      "permission": [],
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Re-habilitar un turno de un día pasado para que el colaborador lo registre con horas manuales"
+    },
+    "AsistenciaController_registrarTurnoHabilitado": {
+      "controller": "AsistenciaController",
+      "method": "registrarTurnoHabilitado",
+      "verb": "post",
+      "status": 200,
+      "response": {
+        "type": "object",
+        "required": [
+          "data",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DiaAsistencia"
+          },
+          "message": {
+            "type": "string",
+            "example": "Turno registrado"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              200
+            ],
+            "example": 200
+          }
+        }
+      },
+      "params": [],
+      "body": {
+        "$ref": "#/components/schemas/RegistrarTurnoHabilitadoDto"
+      },
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": true,
+      "contextual": false,
+      "permission": [],
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Registrar con horas manuales un turno propio que el supervisor re-habilitó"
+    },
+    "AsistenciaController_listarPendientesRegistro": {
+      "controller": "AsistenciaController",
+      "method": "listarPendientesRegistro",
+      "verb": "get",
+      "status": 200,
+      "response": {
+        "type": "object",
+        "required": [
+          "data",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendienteRegistroAsistencia"
+            }
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              200
+            ],
+            "example": 200
+          }
+        }
+      },
+      "params": [],
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": true,
+      "contextual": false,
+      "permission": [],
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Turnos re-habilitados que el propio colaborador aún debe registrar"
     },
     "AsistenciaController_marcarTurnoExtemporaneo": {
       "controller": "AsistenciaController",
@@ -53295,13 +53420,11 @@
         },
         "aviso": {
           "type": "string",
-          "nullable": true,
-          "description": "Aviso del marcado (por ejemplo, salida sin autorización de horas extras)."
+          "nullable": true
         },
         "habilitadopor": {
           "type": "string",
-          "nullable": true,
-          "description": "Nombre de quien re-habilitó el turno (respuesta de la re-habilitación)."
+          "nullable": true
         }
       },
       "required": [
@@ -53404,8 +53527,7 @@
           "type": "number"
         },
         "incompleto": {
-          "type": "boolean",
-          "description": "Cerrado por el cron de cierre del día."
+          "type": "boolean"
         },
         "motivoincompleto": {
           "type": "string",
@@ -53422,10 +53544,19 @@
         "puedeingreso": {
           "type": "boolean"
         },
+        "ingresoanticipado": {
+          "type": "boolean"
+        },
         "puedesalida": {
           "type": "boolean"
         },
         "puedehabilitar": {
+          "type": "boolean"
+        },
+        "pendienteregistro": {
+          "type": "boolean"
+        },
+        "registromanual": {
           "type": "boolean"
         },
         "estado": {
@@ -53435,7 +53566,8 @@
             "disponible",
             "en_curso",
             "completo",
-            "incompleto"
+            "incompleto",
+            "pendiente_registro"
           ]
         }
       },
@@ -53466,8 +53598,11 @@
         "motivoincompleto",
         "observaciones",
         "puedeingreso",
+        "ingresoanticipado",
         "puedesalida",
         "puedehabilitar",
+        "pendienteregistro",
+        "registromanual",
         "estado"
       ]
     },
@@ -53503,7 +53638,8 @@
             "rehabilitado",
             "corregido",
             "nota",
-            "extras"
+            "extras",
+            "registro_manual"
           ]
         },
         "turno": {
@@ -53533,6 +53669,62 @@
         "tipo"
       ]
     },
+    "PendienteRegistroAsistencia": {
+      "type": "object",
+      "properties": {
+        "fecha": {
+          "type": "string"
+        },
+        "diasemana": {
+          "type": "number"
+        },
+        "orden": {
+          "type": "number"
+        },
+        "nombre": {
+          "type": "string"
+        },
+        "horaentrada": {
+          "type": "string"
+        },
+        "horasalida": {
+          "type": "string"
+        },
+        "ingreso": {
+          "type": "string",
+          "nullable": true
+        },
+        "salida": {
+          "type": "string",
+          "nullable": true
+        },
+        "habilitadopor": {
+          "type": "string",
+          "nullable": true
+        },
+        "fechahabilitacion": {
+          "type": "string",
+          "nullable": true
+        },
+        "motivo": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "fecha",
+        "diasemana",
+        "orden",
+        "nombre",
+        "horaentrada",
+        "horasalida",
+        "ingreso",
+        "salida",
+        "habilitadopor",
+        "fechahabilitacion",
+        "motivo"
+      ]
+    },
     "TurnosCalendario": {
       "type": "object",
       "properties": {
@@ -53544,8 +53736,7 @@
           "nullable": true
         },
         "publicada": {
-          "type": "boolean",
-          "description": "false: no hay versión publicada y la configuración no se puede guardar."
+          "type": "boolean"
         },
         "dias": {
           "type": "array",
@@ -53885,8 +54076,7 @@
           ]
         },
         "total": {
-          "type": "number",
-          "description": "Colaboradores dentro del alcance (para paginar)."
+          "type": "number"
         },
         "items": {
           "type": "array",
@@ -53926,6 +54116,12 @@
             },
             "colaboradoresconextras": {
               "type": "number"
+            },
+            "turnosporregularizar": {
+              "type": "number"
+            },
+            "colaboradoresporregularizar": {
+              "type": "number"
             }
           },
           "required": [
@@ -53938,7 +54134,9 @@
             "diassincompletos",
             "colaboradoresconincompletos",
             "colaboradorescontardanza",
-            "colaboradoresconextras"
+            "colaboradoresconextras",
+            "turnosporregularizar",
+            "colaboradoresporregularizar"
           ]
         },
         "hoy": {
@@ -54017,8 +54215,7 @@
         },
         "horario": {
           "type": "string",
-          "nullable": true,
-          "description": "Turnos de referencia (hoy o el primer día laborable del rango), p. ej. \"08:00–12:00 · 13:00–17:00\"."
+          "nullable": true
         },
         "turnosdia": {
           "type": "number"
@@ -54046,6 +54243,9 @@
             "estado"
           ]
         },
+        "porregularizar": {
+          "type": "number"
+        },
         "totales": {
           "$ref": "#/components/schemas/TotalesAsistencia"
         }
@@ -54055,6 +54255,7 @@
         "horario",
         "turnosdia",
         "hoy",
+        "porregularizar",
         "totales"
       ]
     },

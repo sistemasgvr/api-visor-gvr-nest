@@ -15,6 +15,8 @@ import { ListarTrabajadoresAsistenciaUseCase } from '../../application/use-cases
 import { ResumenAsistenciaUseCase } from '../../application/use-cases/asistencia/resumen-asistencia.use-case';
 import { CerrarDiaAsistenciaUseCase } from '../../application/use-cases/asistencia/cerrar-dia-asistencia.use-case';
 import { GuardarComentarioDiaUseCase } from '../../application/use-cases/asistencia/guardar-comentario-dia.use-case';
+import { RegistrarTurnoHabilitadoUseCase } from '../../application/use-cases/asistencia/registrar-turno-habilitado.use-case';
+import { ListarPendientesRegistroUseCase } from '../../application/use-cases/asistencia/listar-pendientes-registro.use-case';
 import { ListarAsistenciaEquipoUseCase } from '../../application/use-cases/asistencia/listar-asistencia-equipo.use-case';
 import { ExportarAsistenciaEquipoPdfUseCase } from '../../application/use-cases/asistencia/exportar-asistencia-equipo-pdf.use-case';
 import { REPORTE_ASISTENCIA_PDF } from '../../application/ports/reporte-asistencia-pdf.port';
@@ -43,9 +45,9 @@ import { ImagenesReporteService } from '../../infrastructure/services/imagenes-r
     applicationProvider(ResumenAsistenciaUseCase),
     applicationProvider(CerrarDiaAsistenciaUseCase),
     applicationProvider(GuardarComentarioDiaUseCase),
-    // HTML_PDF_GENERATOR lo expone PdfModule (global).
+    applicationProvider(RegistrarTurnoHabilitadoUseCase),
+    applicationProvider(ListarPendientesRegistroUseCase),
     { provide: REPORTE_ASISTENCIA_PDF, useClass: ReporteAsistenciaPdfService },
-    // Logo de la empresa y firma del colaborador para el PDF y el Excel.
     { provide: IMAGENES_REPORTE, useClass: ImagenesReporteService },
     applicationProvider(ExportarAsistenciaPdfUseCase),
     applicationProvider(ListarAsistenciaEquipoUseCase),

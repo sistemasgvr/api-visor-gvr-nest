@@ -90,6 +90,8 @@ export function controlWorkerPolicies(
       'habilitar_turno',
       'habilitar_turno_pasado',
       'habilitar_horas_extras',
+      'habilitar_registro_pasado',
+      'comentar',
     ].map((action) => [`asistencia.registro.${action}`, worker] as const),
     // Registrar una actividad es una acción sobre la jornada donde se registra.
     ['control_operativo.actividades.crear', jornadaActividad] as const,

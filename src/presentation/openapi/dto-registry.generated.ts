@@ -100,6 +100,7 @@ import '../dtos/asistencia/guardar-turnos-dia.dto';
 import '../dtos/asistencia/habilitar-turno.dto';
 import '../dtos/asistencia/marcar-asistencia.dto';
 import '../dtos/asistencia/marcar-turno-extemporaneo.dto';
+import '../dtos/asistencia/registrar-turno-habilitado.dto';
 import '../dtos/auditoria/listar-auditorias.dto';
 import '../dtos/auditoria/obtener-estadisticas.dto';
 import '../dtos/auditoria/obtener-historial-usuario.dto';

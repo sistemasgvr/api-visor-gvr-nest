@@ -5,7 +5,6 @@ import type {
   TurnoAsistencia,
 } from '../../../domain/entities/asistencia.entity';
 
-
 const DIAS = [
   'LUNES',
   'MARTES',
@@ -105,18 +104,15 @@ export function fechaCorta(fecha: string): string {
   return m ? `${m[3]}/${m[2]}/${m[1]}` : fecha;
 }
 
-/** 495 → "08:15". */
 export function horasMinutos(minutos: number): string {
   const total = Math.max(0, Math.round(minutos));
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
 
-/** Mayor cantidad de turnos de un día del periodo (columnas del reporte). */
 export function maxTurnos(dias: DiaAsistencia[]): number {
   return dias.reduce((max, dia) => Math.max(max, dia.turnos?.length ?? 0), 0);
 }
 
-/** Tardanza del día: la perdonada se muestra con «*» y no suma. "10", "120*", "10 + 120*". */
 export function tardanzaTexto(turnos: TurnoAsistencia[]): string {
   const cuenta = turnos
     .filter((t) => !t.tardanzarecuperada)
@@ -132,13 +128,11 @@ function textoTurnos(turnos: TurnoAsistencia[]): string {
   return turnos.map((t) => `${t.horaentrada} - ${t.horasalida}`).join(' / ');
 }
 
-/** "LUN-VIE: 08:00 - 12:00 / 13:00 - 18:00 | SÁB: 09:00 - 13:00". */
 export function horarioBase(dias: DiaAsistencia[]): string {
   const porDia = new Map<number, string>();
   for (const dia of dias) {
     if (!dia.laborable || !dia.turnos?.length || porDia.has(dia.diasemana))
       continue;
-    // Un día recortado por excepción no representa el horario habitual.
     if (dia.turnos.some((t) => t.truncado)) continue;
     porDia.set(dia.diasemana, textoTurnos(dia.turnos));
   }
@@ -159,11 +153,6 @@ export function horarioBase(dias: DiaAsistencia[]): string {
     .join(' | ');
 }
 
-/**
- * Observaciones de un día, una línea por hecho, a partir de los eventos que arma SQL
- * (asis_DiaTrabajadorJson) y el comentario del supervisor al final. Mismos textos que
- * lineasObservacion del front (Excel).
- */
 export function lineasObservacion(dia: DiaAsistencia): string[] {
   const lineas: string[] = dia.turnos
     .filter((t) => t.truncado)
@@ -200,6 +189,9 @@ export function lineasObservacion(dia: DiaAsistencia): string[] {
           `Extras autorizadas por ${e.por ?? '—'}: ${horasMinutos(e.minutos ?? 0)}${e.motivo ? ` «${e.motivo}»` : ''}`,
         );
         break;
+      case 'registro_manual':
+        lineas.push(`${turno} registrado por el colaborador`);
+        break;
     }
   }
   if (dia.comentario?.texto) lineas.push(`Comentario: ${dia.comentario.texto}`);
@@ -212,7 +204,6 @@ export function mapAsistenciaReporte(
 ): DatosReporteAsistencia {
   const { trabajador, periodo, totales } = mes;
   const nombreMes = MESES[periodo.mes - 1] ?? '';
-  // Un mes completo se titula con el mes (formato del registro); otro rango, con sus fechas.
   const rango = `${fechaCorta(periodo.desde)} AL ${fechaCorta(periodo.hasta)}`;
   const nombrePeriodo = periodo.mescompleto
     ? `${nombreMes} ${periodo.anio}`
@@ -248,7 +239,6 @@ export function mapAsistenciaReporte(
   return {
     titulo: 'REGISTRO DE CONTROL DE ASISTENCIA Y SALIDA',
     logo: mes.imagenes?.logo ?? null,
-    // Firma de RR. HH. de GVR: solo en reportes de colaboradores de GVR (RUC propio).
     conFirmaEmpleador: trabajador.empresa.ruc === RUC_GVR,
     firma: mes.imagenes?.firma ?? null,
     periodo: nombrePeriodo,
@@ -270,7 +260,6 @@ export function mapAsistenciaReporte(
       (_, k) => `TURNO ${k + 1}`,
     ),
     colspanTurnos,
-    // N°, fecha, día + turnos + completados, horas, extras, tardanza, estado + firma, observaciones.
     colspanTotal: 3 + colspanTurnos + 5 + 2,
     colspanTextoTotal: 3 + colspanTurnos,
     filas,
@@ -293,7 +282,6 @@ export function mapAsistenciaReporte(
   };
 }
 
-/** asistencia-2026-11-nombres.pdf (mes completo) o asistencia-2026-11-02-al-2026-11-15-nombres.pdf */
 export function nombreArchivoAsistencia(
   mes: AsistenciaPeriodo,
   extension: 'pdf' | 'xlsx',
