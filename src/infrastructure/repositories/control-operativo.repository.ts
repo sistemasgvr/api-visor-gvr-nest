@@ -796,8 +796,9 @@ export class ControlOperativoRepository implements IControlOperativoRepository {
   async crearActividad(
     params: CrearActividadParams,
   ): Promise<ActividadCreada | null> {
+    const usaMinutos = params.minutosDedicados != null;
     const rows = await this.callPlanRows<ActividadCreada>(
-      'con_CrearActividadV4',
+      usaMinutos ? 'con_CrearActividadV5' : 'con_CrearActividadV4',
       [
         params.idJornada,
         params.idProyecto,
@@ -816,6 +817,7 @@ export class ControlOperativoRepository implements IControlOperativoRepository {
         params.incidenciaDetallada ?? null,
         params.entregableCulminado ?? false,
         params.idAsignacion ?? null,
+        ...(usaMinutos ? [Math.round(Number(params.minutosDedicados))] : []),
       ],
     );
     return rows?.[0] ?? null;
@@ -865,8 +867,9 @@ export class ControlOperativoRepository implements IControlOperativoRepository {
   async actualizarActividad(
     params: ActualizarActividadParams,
   ): Promise<ActividadCreada | null> {
+    const usaMinutos = params.minutosDedicados != null;
     const rows = await this.callPlanRows<ActividadCreada>(
-      'con_ActualizarActividadV4',
+      usaMinutos ? 'con_ActualizarActividadV5' : 'con_ActualizarActividadV4',
       [
         params.idActividad,
         params.idProyecto,
@@ -885,6 +888,7 @@ export class ControlOperativoRepository implements IControlOperativoRepository {
         params.incidenciaDetallada ?? null,
         params.entregableCulminado ?? false,
         params.idAsignacion ?? null,
+        ...(usaMinutos ? [Math.round(Number(params.minutosDedicados))] : []),
       ],
     );
     return rows?.[0] ?? null;

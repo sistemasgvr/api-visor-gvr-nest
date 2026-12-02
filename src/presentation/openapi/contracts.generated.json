@@ -39194,6 +39194,9 @@
           "horaFin": {
             "type": "string"
           },
+          "minutosDedicados": {
+            "type": "number"
+          },
           "linkEvidencia": {
             "type": "string"
           },
@@ -40814,6 +40817,9 @@
           },
           "horaFin": {
             "type": "string"
+          },
+          "minutosDedicados": {
+            "type": "number"
           },
           "linkEvidencia": {
             "type": "string"
@@ -53345,6 +53351,10 @@
         "horaentrada": {
           "type": "string"
         },
+        "apertura": {
+          "type": "string",
+          "description": "Hora desde la que se puede marcar el ingreso (1 hora antes de la entrada)."
+        },
         "horasalida": {
           "type": "string"
         },
@@ -53444,6 +53454,7 @@
         "orden",
         "nombre",
         "horaentrada",
+        "apertura",
         "horasalida",
         "minutosrefrigerio",
         "minutostolerancia",
