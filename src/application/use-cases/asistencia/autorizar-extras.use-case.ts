@@ -4,7 +4,6 @@ import { textoOpcional } from './texto-opcional.util';
 export class AutorizarExtrasUseCase {
   constructor(private readonly repository: IAsistenciaRepository) {}
 
-  /** Autoriza minutos de horas extras de un colaborador en una fecha; 0 revoca. */
   execute(
     idUsuario: number,
     idTrabajador: number,

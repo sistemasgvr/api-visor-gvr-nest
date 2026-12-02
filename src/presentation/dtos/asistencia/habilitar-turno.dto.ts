@@ -3,7 +3,7 @@ import { defineZodDto } from '../../validation/zod-dto';
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
-  campoHora,
+  campoFecha,
   campoIdTrabajador,
   campoMotivo,
   campoOrden,
@@ -15,12 +15,6 @@ export class HabilitarTurnoDto {
       idTrabajador: campoIdTrabajador,
       orden: campoOrden,
       motivo: campoMotivo,
-      horaIngreso: {
-        ...campoHora('09:40'),
-        optional: true,
-        description:
-          'Hora real de llegada (HH:MM), entre el inicio del turno y ahora. Sin ella se usa la hora actual.',
-      },
     });
 
   @ApiProperty({ minimum: 1 })
@@ -31,7 +25,26 @@ export class HabilitarTurnoDto {
 
   @ApiPropertyOptional({ maxLength: 300 })
   motivo?: string;
+}
 
-  @ApiPropertyOptional({ example: '09:40', description: 'Hora real de llegada (HH:MM).' })
-  horaIngreso?: string;
+export class HabilitarTurnoPasadoDto {
+  static readonly schema: z.ZodType<HabilitarTurnoPasadoDto> =
+    defineZodDto<HabilitarTurnoPasadoDto>('HabilitarTurnoPasadoDto', {
+      idTrabajador: campoIdTrabajador,
+      fecha: { ...campoFecha, description: 'Día pasado del turno a re-habilitar.' },
+      orden: campoOrden,
+      motivo: campoMotivo,
+    });
+
+  @ApiProperty({ minimum: 1 })
+  idTrabajador: number;
+
+  @ApiProperty({ format: 'date', example: '2026-11-28' })
+  fecha: string;
+
+  @ApiProperty({ minimum: 1, maximum: 20, example: 1 })
+  orden: number;
+
+  @ApiPropertyOptional({ maxLength: 300 })
+  motivo?: string;
 }

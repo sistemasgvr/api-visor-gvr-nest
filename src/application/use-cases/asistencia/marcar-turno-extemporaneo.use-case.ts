@@ -13,7 +13,6 @@ export interface MarcarTurnoExtemporaneoComando {
 export class MarcarTurnoExtemporaneoUseCase {
   constructor(private readonly repository: IAsistenciaRepository) {}
 
-  /** Corrección manual de un turno de un día pasado; SQL valida fechas, horas y solapamientos. */
   execute(idUsuario: number, comando: MarcarTurnoExtemporaneoComando) {
     return this.repository.marcarTurnoExtemporaneo({
       idUsuario,

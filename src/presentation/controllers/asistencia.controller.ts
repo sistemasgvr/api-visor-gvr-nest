@@ -36,6 +36,8 @@ import { ListarTrabajadoresAsistenciaUseCase } from '../../application/use-cases
 import { ResumenAsistenciaUseCase } from '../../application/use-cases/asistencia/resumen-asistencia.use-case';
 import { CerrarDiaAsistenciaUseCase } from '../../application/use-cases/asistencia/cerrar-dia-asistencia.use-case';
 import { GuardarComentarioDiaUseCase } from '../../application/use-cases/asistencia/guardar-comentario-dia.use-case';
+import { RegistrarTurnoHabilitadoUseCase } from '../../application/use-cases/asistencia/registrar-turno-habilitado.use-case';
+import { ListarPendientesRegistroUseCase } from '../../application/use-cases/asistencia/listar-pendientes-registro.use-case';
 import { ListarAsistenciaEquipoUseCase } from '../../application/use-cases/asistencia/listar-asistencia-equipo.use-case';
 import { ExportarAsistenciaEquipoPdfUseCase } from '../../application/use-cases/asistencia/exportar-asistencia-equipo-pdf.use-case';
 import { JwtAuthGuard } from '../../infrastructure/auth/jwt-auth.guard';
@@ -50,7 +52,11 @@ import {
 import { ActorId } from '../http/granted-scopes.decorator';
 import { ApiResponseDto } from '../dtos/common/api-response.dto';
 import { MarcarAsistenciaDto } from '../dtos/asistencia/marcar-asistencia.dto';
-import { HabilitarTurnoDto } from '../dtos/asistencia/habilitar-turno.dto';
+import {
+  HabilitarTurnoDto,
+  HabilitarTurnoPasadoDto,
+} from '../dtos/asistencia/habilitar-turno.dto';
+import { RegistrarTurnoHabilitadoDto } from '../dtos/asistencia/registrar-turno-habilitado.dto';
 import { MarcarTurnoExtemporaneoDto } from '../dtos/asistencia/marcar-turno-extemporaneo.dto';
 import { AutorizarExtrasDto } from '../dtos/asistencia/autorizar-extras.dto';
 import { GuardarTurnosDiaDto } from '../dtos/asistencia/guardar-turnos-dia.dto';
@@ -74,15 +80,9 @@ const HABILITAR_TURNO = 'asistencia.registro.habilitar_turno';
 const HABILITAR_TURNO_PASADO = 'asistencia.registro.habilitar_turno_pasado';
 const HABILITAR_HORAS_EXTRAS = 'asistencia.registro.habilitar_horas_extras';
 const COMENTAR = 'asistencia.registro.comentar';
+const HABILITAR_REGISTRO_PASADO = 'asistencia.registro.habilitar_registro_pasado';
 const CONFIGURAR_TURNOS = 'asistencia.turnos.configurar';
 
-/**
- * Asistencia por turnos. Marcar y consultar la propia asistencia no requiere permiso granular:
- * lo decide `tratrabajador.registraasistencia` en SQL. Ver, re-habilitar, corregir o autorizar
- * extras de otra persona exige `asistencia.registro.*` con alcance sobre ella; SQL además rechaza
- * actuar sobre la propia asistencia. Configurar turnos es la acción global
- * `asistencia.turnos.configurar`. El cron de cierre usa CRON_SECRET y no JWT.
- */
 @ApiTags('asistencia')
 @ApiBearerAuth('access-token')
 @Controller('asistencia')
@@ -101,6 +101,8 @@ export class AsistenciaController {
     private readonly resumenUseCase: ResumenAsistenciaUseCase,
     private readonly cerrarDiaUseCase: CerrarDiaAsistenciaUseCase,
     private readonly guardarComentarioDiaUseCase: GuardarComentarioDiaUseCase,
+    private readonly registrarTurnoHabilitadoUseCase: RegistrarTurnoHabilitadoUseCase,
+    private readonly listarPendientesRegistroUseCase: ListarPendientesRegistroUseCase,
     private readonly listarEquipoUseCase: ListarAsistenciaEquipoUseCase,
     private readonly exportarEquipoPdfUseCase: ExportarAsistenciaEquipoPdfUseCase,
     private readonly configService: ConfigService,
@@ -151,7 +153,7 @@ export class AsistenciaController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:
-      'Re-habilitar el turno de hoy de un colaborador bloqueado por tardanza (marca su ingreso con la hora indicada o la actual)',
+      'Re-habilitar un turno de hoy para que el colaborador lo registre con horas manuales',
   })
   @RequireWorkerPermission(HABILITAR_TURNO, 'body')
   async habilitarTurno(
@@ -164,9 +166,65 @@ export class AsistenciaController {
         data.idTrabajador,
         data.orden,
         data.motivo,
-        data.horaIngreso,
+        null,
       ),
       'Turno re-habilitado',
+    );
+  }
+
+  @Post('turnos/habilitar-pasado')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Re-habilitar un turno de un día pasado para que el colaborador lo registre con horas manuales',
+  })
+  @RequireWorkerPermission(HABILITAR_REGISTRO_PASADO, 'body')
+  async habilitarTurnoPasado(
+    @ActorId() idUsuario: number,
+    @Body() data: HabilitarTurnoPasadoDto,
+  ) {
+    return ApiResponseDto.success(
+      await this.habilitarTurnoUseCase.execute(
+        idUsuario,
+        data.idTrabajador,
+        data.orden,
+        data.motivo,
+        data.fecha,
+      ),
+      'Turno re-habilitado',
+    );
+  }
+
+  @Post('marcas/registro')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Registrar con horas manuales un turno propio que el supervisor re-habilitó',
+  })
+  @AuthenticatedAccess(
+    'Registro de la propia sesión; SQL comprueba que el turno esté re-habilitado',
+  )
+  async registrarTurnoHabilitado(
+    @ActorId() idUsuario: number,
+    @Body() data: RegistrarTurnoHabilitadoDto,
+  ) {
+    return ApiResponseDto.success(
+      await this.registrarTurnoHabilitadoUseCase.execute(idUsuario, data),
+      'Turno registrado',
+    );
+  }
+
+  @Get('pendientes')
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary: 'Turnos re-habilitados que el propio colaborador aún debe registrar',
+  })
+  @AuthenticatedAccess('Pendientes de la propia sesión')
+  async listarPendientesRegistro(@ActorId() idUsuario: number) {
+    return ApiResponseDto.success(
+      await this.listarPendientesRegistroUseCase.execute(idUsuario),
     );
   }
 
@@ -464,11 +522,6 @@ export class AsistenciaController {
     );
   }
 
-  /**
-   * Cron de cierre del día (00:05 de Lima). Marca como incompletos los turnos abiertos del día
-   * anterior y guarda la foto del día de quien no marcó.
-   * GET /asistencia/cron/cerrar-dia?key=CRON_SECRET[&fecha=YYYY-MM-DD]
-   */
   @Get('cron/cerrar-dia')
   @ApiOperation({
     summary:
@@ -480,7 +533,6 @@ export class AsistenciaController {
   @ContextualAuthorization('Cron con CRON_SECRET')
   async cronCerrarDia(@Query() query: CerrarDiaCronQueryDto) {
     const secret = this.configService.get<string>('CRON_SECRET');
-    // Falla cerrado: sin secreto configurado no se ejecuta.
     if (!secret || query.key !== secret) {
       throw new UnauthorizedException('Cron no autorizado');
     }

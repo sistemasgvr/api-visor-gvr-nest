@@ -1,4 +1,3 @@
-/** Tipos del JSON que devuelven las funciones asis_* del módulo asistencia (nombres en minúsculas). */
 export type TipoMarcaAsistencia = 'ingreso' | 'salida';
 
 export const TIPOS_MARCA_ASISTENCIA: readonly TipoMarcaAsistencia[] = [
@@ -11,7 +10,8 @@ export type EstadoTurnoAsistencia =
   | 'disponible'
   | 'en_curso'
   | 'completo'
-  | 'incompleto';
+  | 'incompleto'
+  | 'pendiente_registro';
 
 export type EstadoDiaAsistencia =
   | 'no_laborable'
@@ -22,7 +22,6 @@ export type EstadoDiaAsistencia =
   | 'completo'
   | 'tardanza';
 
-/** Un turno del día con la foto de su horario y sus marcas. */
 export interface TurnoAsistencia {
   idturnoasistencia: number | null;
   orden: number;
@@ -48,17 +47,18 @@ export interface TurnoAsistencia {
   minutoslaborados: number;
   minutostardanza: number;
   minutosextras: number;
-  /** Cerrado por el cron de cierre del día. */
   incompleto: boolean;
   motivoincompleto: 'sin_ingreso' | 'sin_salida' | null;
   observaciones: string | null;
   puedeingreso: boolean;
+  ingresoanticipado: boolean;
   puedesalida: boolean;
   puedehabilitar: boolean;
+  pendienteregistro: boolean;
+  registromanual: boolean;
   estado: EstadoTurnoAsistencia;
 }
 
-/** Comentario del día que deja un supervisor (asisdia.observaciones). */
 export interface ComentarioDiaAsistencia {
   texto: string;
   por: string | null;
@@ -71,9 +71,9 @@ export type TipoEventoDia =
   | 'rehabilitado'
   | 'corregido'
   | 'nota'
-  | 'extras';
+  | 'extras'
+  | 'registro_manual';
 
-/** Hecho del día para las observaciones (lo arma asis_DiaTrabajadorJson). */
 export interface EventoDiaAsistencia {
   tipo: TipoEventoDia;
   turno?: number;
@@ -107,13 +107,10 @@ export interface DiaAsistencia {
   comentario: ComentarioDiaAsistencia | null;
   eventos: EventoDiaAsistencia[];
   estado: EstadoDiaAsistencia;
-  /** Aviso del marcado (por ejemplo, salida sin autorización de horas extras). */
   aviso?: string | null;
-  /** Nombre de quien re-habilitó el turno (respuesta de la re-habilitación). */
   habilitadopor?: string | null;
 }
 
-/** Estado de hoy del propio colaborador. */
 export interface EstadoAsistencia {
   habilitado: boolean;
   servidor: { fecha: string; hora: string };
@@ -121,7 +118,6 @@ export interface EstadoAsistencia {
   dia: DiaAsistencia;
 }
 
-/** Asistencia de un colaborador en un rango de fechas (máximo 31 días). */
 export interface AsistenciaPeriodo {
   trabajador: {
     id: number;
@@ -169,7 +165,6 @@ export interface TotalesAsistencia {
   diasconextras: number;
 }
 
-/** Fila del tablero de supervisión: un colaborador con sus totales del rango. */
 export interface ResumenAsistenciaItem {
   trabajador: {
     id: number;
@@ -179,7 +174,6 @@ export interface ResumenAsistenciaItem {
     area: string | null;
     calendario: string | null;
   };
-  /** Turnos de referencia (hoy o el primer día laborable del rango), p. ej. "08:00–12:00 · 13:00–17:00". */
   horario: string | null;
   turnosdia: number;
   hoy: {
@@ -188,12 +182,12 @@ export interface ResumenAsistenciaItem {
     completados: number;
     estado: string;
   };
+  porregularizar: number;
   totales: TotalesAsistencia;
 }
 
 export interface ResumenAsistencia {
   periodo: { desde: string; hasta: string };
-  /** Colaboradores dentro del alcance (para paginar). */
   total: number;
   items: ResumenAsistenciaItem[];
   totales: {
@@ -207,6 +201,8 @@ export interface ResumenAsistencia {
     colaboradoresconincompletos: number;
     colaboradorescontardanza: number;
     colaboradoresconextras: number;
+    turnosporregularizar: number;
+    colaboradoresporregularizar: number;
   };
   hoy: {
     fecha: string;
@@ -217,7 +213,6 @@ export interface ResumenAsistencia {
   };
 }
 
-/** Turno configurado en el calendario (asisturno). */
 export interface TurnoCalendario {
   id: number;
   orden: number;
@@ -232,7 +227,6 @@ export interface TurnoCalendario {
 export interface TurnosCalendario {
   idcalendario: number;
   idversion: number | null;
-  /** false: no hay versión publicada y la configuración no se puede guardar. */
   publicada: boolean;
   dias: {
     diasemana: number;
@@ -245,7 +239,6 @@ export interface TurnosCalendario {
   }[];
 }
 
-/** Turno a guardar: el orden es su posición en el arreglo. */
 export interface TurnoDiaEntrada {
   nombre: string;
   horaentrada: string;
@@ -254,7 +247,6 @@ export interface TurnoDiaEntrada {
   minutostolerancia: number;
 }
 
-/** Resumen del cron de cierre del día. */
 export interface CierreDiaAsistencia {
   fecha: string;
   trabajadores: number;
@@ -263,10 +255,23 @@ export interface CierreDiaAsistencia {
   sinsalida: number;
 }
 
-/** Colaborador que registra asistencia, para el selector de supervisión. */
 export interface TrabajadorAsistencia {
   idtrabajador: number;
   nombres: string | null;
   apellidos: string | null;
   nombrecompleto: string | null;
+}
+
+export interface PendienteRegistroAsistencia {
+  fecha: string;
+  diasemana: number;
+  orden: number;
+  nombre: string;
+  horaentrada: string;
+  horasalida: string;
+  ingreso: string | null;
+  salida: string | null;
+  habilitadopor: string | null;
+  fechahabilitacion: string | null;
+  motivo: string | null;
 }

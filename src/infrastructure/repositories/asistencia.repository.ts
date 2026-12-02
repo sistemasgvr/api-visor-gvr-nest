@@ -3,6 +3,7 @@ import type {
   AsistenciaPeriodo,
   CierreDiaAsistencia,
   DiaAsistencia,
+  PendienteRegistroAsistencia,
   EstadoAsistencia,
   ResumenAsistencia,
   TipoMarcaAsistencia,
@@ -25,13 +26,8 @@ import {
 } from '../../application/errors/application.error';
 import { DatabaseFunctionService } from '../database/database-function.service';
 
-/**
- * Códigos cuyos mensajes escriben las funciones asis_* para la persona usuaria.
- * 42501 se trata aparte: también lo usa PostgreSQL para privilegios y su texto nombra objetos internos.
- */
 const MENSAJES_PROPIOS = new Set(['22023', '55000', 'P0002']);
 
-/** Mensajes 42501 que escriben las funciones asis_*; cualquier otro texto se reemplaza. */
 const MENSAJES_PROHIBIDO = new Set([
   'Tu perfil no tiene habilitado el registro de asistencia',
   'El perfil del colaborador no tiene habilitado el registro de asistencia',
@@ -60,7 +56,6 @@ export class AsistenciaRepository implements IAsistenciaRepository {
       tipo,
       motivo,
     ]);
-    // El aviso solo existe cuando SQL lo agrega; se normaliza para el contrato HTTP.
     return { ...dia, aviso: dia.aviso ?? null };
   }
 
@@ -69,14 +64,36 @@ export class AsistenciaRepository implements IAsistenciaRepository {
     idTrabajador: number,
     orden: number,
     motivo: string | null,
-    horaIngreso: string | null = null,
+    fecha: string | null = null,
   ) {
     return this.call<DiaAsistencia>('asis_HabilitarTurno', [
       idUsuario,
       idTrabajador,
       orden,
       motivo,
+      fecha,
+    ]);
+  }
+
+  registrarTurnoHabilitado(
+    idUsuario: number,
+    fecha: string,
+    orden: number,
+    horaIngreso: string,
+    horaSalida: string | null,
+  ) {
+    return this.call<DiaAsistencia>('asis_RegistrarTurnoHabilitado', [
+      idUsuario,
+      fecha,
+      orden,
       horaIngreso,
+      horaSalida,
+    ]);
+  }
+
+  listarPendientesRegistro(idUsuario: number) {
+    return this.callLista<PendienteRegistroAsistencia>('asis_ListarPendientesRegistro', [
+      idUsuario,
     ]);
   }
 
@@ -113,7 +130,6 @@ export class AsistenciaRepository implements IAsistenciaRepository {
       entrada.idUsuario,
       entrada.idCalendario,
       entrada.diaSemana,
-      // jsonb: el driver convertiría un arreglo JS en un arreglo de PostgreSQL.
       JSON.stringify(entrada.turnos),
     ]);
   }
@@ -167,7 +183,6 @@ export class AsistenciaRepository implements IAsistenciaRepository {
     alcances: readonly string[],
   ): Promise<TrabajadorAsistencia[]> {
     try {
-      // Misma regla de equipo que la política (tra_ListarTrabajadoresParaFiltro), solo quien registra asistencia.
       const filas = await this.database.executeQuery<TrabajadorAsistencia>(
         `SELECT f.* FROM public.tratrabajador actor,
            public."tra_ListarTrabajadoresParaFiltro"(actor.id, $2::text[]) f
@@ -188,9 +203,28 @@ export class AsistenciaRepository implements IAsistenciaRepository {
     return this.call<CierreDiaAsistencia>('asis_CerrarDia', [fecha]);
   }
 
+  private async callLista<T>(name: string, params: unknown[]): Promise<T[]> {
+    try {
+      const row = await this.database.callFunctionSingle<Record<string, T[]>>(
+        name,
+        params,
+      );
+      const data = row?.[name];
+      if (!Array.isArray(data)) {
+        throw new InternalError({
+          code: 'ASISTENCIA_RESPUESTA_INVALIDA',
+          message: 'No se pudo obtener la respuesta de asistencia',
+        });
+      }
+      return data;
+    } catch (error: unknown) {
+      if (error instanceof ApplicationFailure) throw error;
+      throw traducirError(error);
+    }
+  }
+
   private async call<T>(name: string, params: unknown[]): Promise<T> {
     try {
-      // RETURNS jsonb: una fila con el nombre de la función como columna.
       const row = await this.database.callFunctionSingle<Record<string, T>>(
         name,
         params,
@@ -210,7 +244,6 @@ export class AsistenciaRepository implements IAsistenciaRepository {
   }
 }
 
-/** Traduce el error del driver sin exponer consultas ni parámetros. */
 export function traducirError(error: unknown): ApplicationFailure {
   const source =
     error && typeof error === 'object'

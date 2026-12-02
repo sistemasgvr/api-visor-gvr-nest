@@ -38,7 +38,6 @@ export class TurnosDiaParamsDto {
   diasemana: number;
 }
 
-/** Cron de cierre: la clave se compara en el controlador; la fecha es opcional (por defecto, ayer). */
 export class CerrarDiaCronQueryDto {
   static readonly schema: z.ZodType<CerrarDiaCronQueryDto> =
     defineZodDto<CerrarDiaCronQueryDto>('CerrarDiaCronQueryDto', {

@@ -43,7 +43,6 @@ export class TurnoDiaDto implements TurnoDiaEntrada {
   minutostolerancia: number;
 }
 
-/** Turnos completos del día; el orden es la posición. La suma y los solapamientos se validan en SQL. */
 export class GuardarTurnosDiaDto {
   static readonly schema: z.ZodType<GuardarTurnosDiaDto> =
     defineZodDto<GuardarTurnosDiaDto>('GuardarTurnosDiaDto', {

@@ -12,10 +12,6 @@ export interface ResumenAsistenciaEntrada {
 export class ResumenAsistenciaUseCase {
   constructor(private readonly repository: IAsistenciaRepository) {}
 
-  /**
-   * Tablero de supervisión: los colaboradores son los mismos que lista el selector
-   * (alcance concedido de asistencia.registro.ver, solo quien registra asistencia).
-   */
   async execute(
     idUsuario: number,
     alcances: readonly AuthorizationScope[],

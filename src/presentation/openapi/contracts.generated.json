@@ -41205,7 +41205,132 @@
       "contextual": false,
       "permission": [],
       "source": "src/presentation/controllers/asistencia.controller.ts",
-      "summary": "Re-habilitar el turno de hoy de un colaborador bloqueado por tardanza (marca su ingreso con la hora indicada o la actual)"
+      "summary": "Re-habilitar un turno de hoy para que el colaborador lo registre con horas manuales"
+    },
+    "AsistenciaController_habilitarTurnoPasado": {
+      "controller": "AsistenciaController",
+      "method": "habilitarTurnoPasado",
+      "verb": "post",
+      "status": 200,
+      "response": {
+        "type": "object",
+        "required": [
+          "data",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DiaAsistencia"
+          },
+          "message": {
+            "type": "string",
+            "example": "Turno re-habilitado"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              200
+            ],
+            "example": 200
+          }
+        }
+      },
+      "params": [],
+      "body": {
+        "$ref": "#/components/schemas/HabilitarTurnoPasadoDto"
+      },
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": true,
+      "contextual": false,
+      "permission": [],
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Re-habilitar un turno de un día pasado para que el colaborador lo registre con horas manuales"
+    },
+    "AsistenciaController_registrarTurnoHabilitado": {
+      "controller": "AsistenciaController",
+      "method": "registrarTurnoHabilitado",
+      "verb": "post",
+      "status": 200,
+      "response": {
+        "type": "object",
+        "required": [
+          "data",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DiaAsistencia"
+          },
+          "message": {
+            "type": "string",
+            "example": "Turno registrado"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              200
+            ],
+            "example": 200
+          }
+        }
+      },
+      "params": [],
+      "body": {
+        "$ref": "#/components/schemas/RegistrarTurnoHabilitadoDto"
+      },
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": true,
+      "contextual": false,
+      "permission": [],
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Registrar con horas manuales un turno propio que el supervisor re-habilitó"
+    },
+    "AsistenciaController_listarPendientesRegistro": {
+      "controller": "AsistenciaController",
+      "method": "listarPendientesRegistro",
+      "verb": "get",
+      "status": 200,
+      "response": {
+        "type": "object",
+        "required": [
+          "data",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendienteRegistroAsistencia"
+            }
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              200
+            ],
+            "example": 200
+          }
+        }
+      },
+      "params": [],
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": true,
+      "contextual": false,
+      "permission": [],
+      "source": "src/presentation/controllers/asistencia.controller.ts",
+      "summary": "Turnos re-habilitados que el propio colaborador aún debe registrar"
     },
     "AsistenciaController_marcarTurnoExtemporaneo": {
       "controller": "AsistenciaController",
@@ -53261,8 +53386,11 @@
         },
         "fechamasantigua": {
           "type": "string",
-          "nullable": true,
-          "description": "Fecha (YYYY-MM-DD) de la jornada más antigua pendiente."
+          "nullable": true
+        },
+        "habilitadopor": {
+          "type": "string",
+          "nullable": true
         }
       },
       "required": [
@@ -53282,7 +53410,271 @@
         "omitidas": {
           "type": "number"
         },
-        "detalleOmitidas": {
+        "minutostolerancia": {
+          "type": "number"
+        },
+        "minutosefectivos": {
+          "type": "number"
+        },
+        "truncado": {
+          "type": "boolean"
+        },
+        "ingreso": {
+          "type": "string",
+          "nullable": true
+        },
+        "salida": {
+          "type": "string",
+          "nullable": true
+        },
+        "salidaanticipada": {
+          "type": "boolean"
+        },
+        "salidafuera": {
+          "type": "boolean"
+        },
+        "extemporaneo": {
+          "type": "boolean"
+        },
+        "habilitado": {
+          "type": "boolean"
+        },
+        "habilitadopor": {
+          "type": "string",
+          "nullable": true
+        },
+        "motivohabilitacion": {
+          "type": "string",
+          "nullable": true
+        },
+        "tardanzarecuperada": {
+          "type": "boolean"
+        },
+        "completado": {
+          "type": "boolean"
+        },
+        "minutoslaborados": {
+          "type": "number"
+        },
+        "minutostardanza": {
+          "type": "number"
+        },
+        "minutosextras": {
+          "type": "number"
+        },
+        "incompleto": {
+          "type": "boolean"
+        },
+        "motivoincompleto": {
+          "type": "string",
+          "enum": [
+            "sin_ingreso",
+            "sin_salida"
+          ],
+          "nullable": true
+        },
+        "observaciones": {
+          "type": "string",
+          "nullable": true
+        },
+        "puedeingreso": {
+          "type": "boolean"
+        },
+        "ingresoanticipado": {
+          "type": "boolean"
+        },
+        "puedesalida": {
+          "type": "boolean"
+        },
+        "puedehabilitar": {
+          "type": "boolean"
+        },
+        "pendienteregistro": {
+          "type": "boolean"
+        },
+        "registromanual": {
+          "type": "boolean"
+        },
+        "estado": {
+          "type": "string",
+          "enum": [
+            "pendiente",
+            "disponible",
+            "en_curso",
+            "completo",
+            "incompleto",
+            "pendiente_registro"
+          ]
+        }
+      },
+      "required": [
+        "idturnoasistencia",
+        "orden",
+        "nombre",
+        "horaentrada",
+        "horasalida",
+        "minutosrefrigerio",
+        "minutostolerancia",
+        "minutosefectivos",
+        "truncado",
+        "ingreso",
+        "salida",
+        "salidaanticipada",
+        "salidafuera",
+        "extemporaneo",
+        "habilitado",
+        "habilitadopor",
+        "motivohabilitacion",
+        "tardanzarecuperada",
+        "completado",
+        "minutoslaborados",
+        "minutostardanza",
+        "minutosextras",
+        "incompleto",
+        "motivoincompleto",
+        "observaciones",
+        "puedeingreso",
+        "ingresoanticipado",
+        "puedesalida",
+        "puedehabilitar",
+        "pendienteregistro",
+        "registromanual",
+        "estado"
+      ]
+    },
+    "ComentarioDiaAsistencia": {
+      "type": "object",
+      "properties": {
+        "texto": {
+          "type": "string"
+        },
+        "por": {
+          "type": "string",
+          "nullable": true
+        },
+        "fecha": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "texto",
+        "por",
+        "fecha"
+      ]
+    },
+    "EventoDiaAsistencia": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "sin_ingreso",
+            "sin_salida",
+            "rehabilitado",
+            "corregido",
+            "nota",
+            "extras",
+            "registro_manual"
+          ]
+        },
+        "turno": {
+          "type": "number"
+        },
+        "por": {
+          "type": "string",
+          "nullable": true
+        },
+        "fecha": {
+          "type": "string",
+          "nullable": true
+        },
+        "minutos": {
+          "type": "number",
+          "nullable": true
+        },
+        "motivo": {
+          "type": "string",
+          "nullable": true
+        },
+        "automatico": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "tipo"
+      ]
+    },
+    "PendienteRegistroAsistencia": {
+      "type": "object",
+      "properties": {
+        "fecha": {
+          "type": "string"
+        },
+        "diasemana": {
+          "type": "number"
+        },
+        "orden": {
+          "type": "number"
+        },
+        "nombre": {
+          "type": "string"
+        },
+        "horaentrada": {
+          "type": "string"
+        },
+        "horasalida": {
+          "type": "string"
+        },
+        "ingreso": {
+          "type": "string",
+          "nullable": true
+        },
+        "salida": {
+          "type": "string",
+          "nullable": true
+        },
+        "habilitadopor": {
+          "type": "string",
+          "nullable": true
+        },
+        "fechahabilitacion": {
+          "type": "string",
+          "nullable": true
+        },
+        "motivo": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "fecha",
+        "diasemana",
+        "orden",
+        "nombre",
+        "horaentrada",
+        "horasalida",
+        "ingreso",
+        "salida",
+        "habilitadopor",
+        "fechahabilitacion",
+        "motivo"
+      ]
+    },
+    "TurnosCalendario": {
+      "type": "object",
+      "properties": {
+        "idcalendario": {
+          "type": "number"
+        },
+        "idversion": {
+          "type": "number",
+          "nullable": true
+        },
+        "publicada": {
+          "type": "boolean"
+        },
+        "dias": {
           "type": "array",
           "items": {
             "$ref": "#/components/schemas/ActividadOmitidaAprobacionMasiva"
@@ -53306,8 +53698,472 @@
         }
       },
       "required": [
-        "idActividad",
-        "motivo"
+        "id",
+        "orden",
+        "nombre",
+        "horaentrada",
+        "horasalida",
+        "minutosrefrigerio",
+        "minutostolerancia",
+        "minutosefectivos"
+      ]
+    },
+    "AsistenciaPeriodo": {
+      "type": "object",
+      "properties": {
+        "trabajador": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "number"
+            },
+            "nombres": {
+              "type": "string"
+            },
+            "apellidos": {
+              "type": "string"
+            },
+            "nombrecompleto": {
+              "type": "string"
+            },
+            "tipodocumento": {
+              "type": "string",
+              "nullable": true
+            },
+            "nrodocumento": {
+              "type": "string"
+            },
+            "idarea": {
+              "type": "number",
+              "nullable": true
+            },
+            "area": {
+              "type": "string",
+              "nullable": true
+            },
+            "cargo": {
+              "type": "string",
+              "nullable": true
+            },
+            "registraasistencia": {
+              "type": "boolean"
+            },
+            "idcalendario": {
+              "type": "number",
+              "nullable": true
+            },
+            "calendario": {
+              "type": "string",
+              "nullable": true
+            },
+            "urlfirma": {
+              "type": "string",
+              "nullable": true
+            },
+            "empresa": {
+              "type": "object",
+              "properties": {
+                "razonsocial": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "ruc": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "direccion": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "urllogo": {
+                  "type": "string",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "razonsocial",
+                "ruc",
+                "direccion"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "nombres",
+            "apellidos",
+            "nombrecompleto",
+            "tipodocumento",
+            "nrodocumento",
+            "idarea",
+            "area",
+            "cargo",
+            "registraasistencia",
+            "idcalendario",
+            "calendario",
+            "empresa"
+          ]
+        },
+        "imagenes": {
+          "type": "object",
+          "properties": {
+            "logo": {
+              "type": "string",
+              "nullable": true
+            },
+            "firma": {
+              "type": "string",
+              "nullable": true
+            }
+          },
+          "required": [
+            "logo",
+            "firma"
+          ]
+        },
+        "periodo": {
+          "type": "object",
+          "properties": {
+            "desde": {
+              "type": "string"
+            },
+            "hasta": {
+              "type": "string"
+            },
+            "anio": {
+              "type": "number"
+            },
+            "mes": {
+              "type": "number"
+            },
+            "mescompleto": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "desde",
+            "hasta",
+            "anio",
+            "mes",
+            "mescompleto"
+          ]
+        },
+        "dias": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/DiaAsistencia"
+          }
+        },
+        "totales": {
+          "$ref": "#/components/schemas/TotalesAsistencia"
+        }
+      },
+      "required": [
+        "trabajador",
+        "periodo",
+        "dias",
+        "totales"
+      ]
+    },
+    "TotalesAsistencia": {
+      "type": "object",
+      "properties": {
+        "diaslaborables": {
+          "type": "number"
+        },
+        "diaslaborados": {
+          "type": "number"
+        },
+        "turnosprogramados": {
+          "type": "number"
+        },
+        "turnoscompletados": {
+          "type": "number"
+        },
+        "diassincompletos": {
+          "type": "number"
+        },
+        "minutoslaborados": {
+          "type": "number"
+        },
+        "minutosextras": {
+          "type": "number"
+        },
+        "minutostardanza": {
+          "type": "number"
+        },
+        "diastardanza": {
+          "type": "number"
+        },
+        "diasconextras": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "diaslaborables",
+        "diaslaborados",
+        "turnosprogramados",
+        "turnoscompletados",
+        "diassincompletos",
+        "minutoslaborados",
+        "minutosextras",
+        "minutostardanza",
+        "diastardanza",
+        "diasconextras"
+      ]
+    },
+    "TrabajadorAsistencia": {
+      "type": "object",
+      "properties": {
+        "idtrabajador": {
+          "type": "number"
+        },
+        "nombres": {
+          "type": "string",
+          "nullable": true
+        },
+        "apellidos": {
+          "type": "string",
+          "nullable": true
+        },
+        "nombrecompleto": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "idtrabajador",
+        "nombres",
+        "apellidos",
+        "nombrecompleto"
+      ]
+    },
+    "ResumenAsistencia": {
+      "type": "object",
+      "properties": {
+        "periodo": {
+          "type": "object",
+          "properties": {
+            "desde": {
+              "type": "string"
+            },
+            "hasta": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "desde",
+            "hasta"
+          ]
+        },
+        "total": {
+          "type": "number"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ResumenAsistenciaItem"
+          }
+        },
+        "totales": {
+          "type": "object",
+          "properties": {
+            "colaboradores": {
+              "type": "number"
+            },
+            "turnosprogramados": {
+              "type": "number"
+            },
+            "turnoscompletados": {
+              "type": "number"
+            },
+            "minutoslaborados": {
+              "type": "number"
+            },
+            "minutosextras": {
+              "type": "number"
+            },
+            "minutostardanza": {
+              "type": "number"
+            },
+            "diassincompletos": {
+              "type": "number"
+            },
+            "colaboradoresconincompletos": {
+              "type": "number"
+            },
+            "colaboradorescontardanza": {
+              "type": "number"
+            },
+            "colaboradoresconextras": {
+              "type": "number"
+            },
+            "turnosporregularizar": {
+              "type": "number"
+            },
+            "colaboradoresporregularizar": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "colaboradores",
+            "turnosprogramados",
+            "turnoscompletados",
+            "minutoslaborados",
+            "minutosextras",
+            "minutostardanza",
+            "diassincompletos",
+            "colaboradoresconincompletos",
+            "colaboradorescontardanza",
+            "colaboradoresconextras",
+            "turnosporregularizar",
+            "colaboradoresporregularizar"
+          ]
+        },
+        "hoy": {
+          "type": "object",
+          "properties": {
+            "fecha": {
+              "type": "string"
+            },
+            "programados": {
+              "type": "number"
+            },
+            "presentes": {
+              "type": "number"
+            },
+            "completos": {
+              "type": "number"
+            },
+            "sinmarcar": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "fecha",
+            "programados",
+            "presentes",
+            "completos",
+            "sinmarcar"
+          ]
+        }
+      },
+      "required": [
+        "periodo",
+        "total",
+        "items",
+        "totales",
+        "hoy"
+      ]
+    },
+    "ResumenAsistenciaItem": {
+      "type": "object",
+      "properties": {
+        "trabajador": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "number"
+            },
+            "nombrecompleto": {
+              "type": "string"
+            },
+            "nrodocumento": {
+              "type": "string",
+              "nullable": true
+            },
+            "cargo": {
+              "type": "string",
+              "nullable": true
+            },
+            "area": {
+              "type": "string",
+              "nullable": true
+            },
+            "calendario": {
+              "type": "string",
+              "nullable": true
+            }
+          },
+          "required": [
+            "id",
+            "nombrecompleto",
+            "nrodocumento",
+            "cargo",
+            "area",
+            "calendario"
+          ]
+        },
+        "horario": {
+          "type": "string",
+          "nullable": true
+        },
+        "turnosdia": {
+          "type": "number"
+        },
+        "hoy": {
+          "type": "object",
+          "properties": {
+            "laborable": {
+              "type": "boolean"
+            },
+            "programados": {
+              "type": "number"
+            },
+            "completados": {
+              "type": "number"
+            },
+            "estado": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "laborable",
+            "programados",
+            "completados",
+            "estado"
+          ]
+        },
+        "porregularizar": {
+          "type": "number"
+        },
+        "totales": {
+          "$ref": "#/components/schemas/TotalesAsistencia"
+        }
+      },
+      "required": [
+        "trabajador",
+        "horario",
+        "turnosdia",
+        "hoy",
+        "porregularizar",
+        "totales"
+      ]
+    },
+    "CierreDiaAsistencia": {
+      "type": "object",
+      "properties": {
+        "fecha": {
+          "type": "string"
+        },
+        "trabajadores": {
+          "type": "number"
+        },
+        "turnoscerrados": {
+          "type": "number"
+        },
+        "siningreso": {
+          "type": "number"
+        },
+        "sinsalida": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "fecha",
+        "trabajadores",
+        "turnoscerrados",
+        "siningreso",
+        "sinsalida"
       ]
     },
     "DashboardCantidadProyectosVigentes": {

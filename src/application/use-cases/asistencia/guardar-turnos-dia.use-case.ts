@@ -4,10 +4,6 @@ import type { IAsistenciaRepository } from '../../../domain/repositories/asisten
 export class GuardarTurnosDiaUseCase {
   constructor(private readonly repository: IAsistenciaRepository) {}
 
-  /**
-   * Reemplaza los turnos de un día de la semana. La suma, el solapamiento y la ventana del día
-   * se validan en SQL contra la versión publicada del calendario.
-   */
   execute(
     idUsuario: number,
     idCalendario: number,
