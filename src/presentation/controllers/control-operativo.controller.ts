@@ -70,6 +70,9 @@ import { ListarValorizacionUseCase } from '../../application/use-cases/control-o
 import { ListarDesempenoUseCase } from '../../application/use-cases/control-operativo/listar-desempeno.use-case';
 import { ListarTrabajadoresPorProyectoUseCase } from '../../application/use-cases/control-operativo/listar-trabajadores-por-proyecto.use-case';
 import { ValidarActividadUseCase } from '../../application/use-cases/control-operativo/validar-actividad.use-case';
+import { ListarResumenValidacionMasivaUseCase } from '../../application/use-cases/control-operativo/listar-resumen-validacion-masiva.use-case';
+import { AprobarActividadesColaboradorUseCase } from '../../application/use-cases/control-operativo/aprobar-actividades-colaborador.use-case';
+import { AprobarActividadesColaboradorDto } from '../dtos/control-operativo/aprobar-actividades-colaborador.dto';
 import { ListarReporteGeneralUseCase } from '../../application/use-cases/control-operativo/listar-reporte-general.use-case';
 import { ListarLideresEquipoReporteGeneralUseCase } from '../../application/use-cases/control-operativo/listar-lideres-equipo-reporte-general.use-case';
 import { ListarReporteHorasMesProyectoTrabajadorUseCase } from '../../application/use-cases/control-operativo/listar-reporte-horas-mes-proyecto-trabajador.use-case';
@@ -146,6 +149,8 @@ export class ControlOperativoController {
     private readonly configService: ConfigService,
     private readonly access: ControlOperativoAccess,
     private readonly listarCoordinadoresProyectoUseCase: ListarCoordinadoresProyectoUseCase,
+    private readonly listarResumenValidacionMasivaUseCase: ListarResumenValidacionMasivaUseCase,
+    private readonly aprobarActividadesColaboradorUseCase: AprobarActividadesColaboradorUseCase,
   ) {}
 
   @ApiOperation({ summary: 'Coordinadores disponibles para registrar o editar actividades' })
@@ -1577,6 +1582,78 @@ export class ControlOperativoController {
       return ApiResponseDto.badRequest('No se pudo validar la actividad');
     }
     return ApiResponseDto.success(data, 'Actividad validada exitosamente');
+  }
+
+  /**
+   * Vista «Masivo (Gerencia)» de Validación: colaboradores con actividades «Por aprobar»
+   * asignadas al usuario autenticado.
+   * GET /control-operativo/validacion/masivo?idProyecto=
+   * Requiere `control_operativo.validacion.aprobar_masivo` (solo alcance «asignados»).
+   */
+  @ApiOperation({
+    summary: 'Resumen por colaborador para aprobación masiva',
+    description:
+      'Actividades Por aprobar asignadas al usuario autenticado, agrupadas por colaborador.',
+  })
+  @Get('validacion/masivo')
+  @UseGuards(JwtAuthGuard)
+  @RequireScopedPermission('control_operativo.validacion.aprobar_masivo')
+  async listarResumenValidacionMasiva(
+    @ActorId() actor: number,
+    @Query('idProyecto') idProyecto?: string,
+  ) {
+    const proyecto =
+      idProyecto != null && idProyecto !== '' ? Number(idProyecto) : null;
+    if (proyecto != null && (!Number.isSafeInteger(proyecto) || proyecto < 1)) {
+      throw new BadRequestException('idProyecto debe ser un entero positivo');
+    }
+    const data = await this.listarResumenValidacionMasivaUseCase.execute({
+      idUsuario: actor,
+      idProyecto: proyecto,
+    });
+    return ApiResponseDto.success(
+      data,
+      'Resumen de aprobación masiva obtenido exitosamente',
+    );
+  }
+
+  /**
+   * Aprueba todas las actividades «Por aprobar» de un colaborador asignadas al usuario autenticado.
+   * POST /control-operativo/validacion/masivo/aprobar
+   * Body: { "idTrabajador": number, "idProyecto"?: number, "totalEsperado": number }
+   * Requiere `aprobar_masivo` y, como la aprobación individual, `control_operativo.validacion.aprobar`.
+   */
+  @ApiOperation({
+    summary: 'Aprobar todas las actividades pendientes de un colaborador',
+    description:
+      'Aplica las reglas de la aprobación individual a cada actividad; omite e informa las que no las cumplen.',
+  })
+  @Post('validacion/masivo/aprobar')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  @RequireScopedPermission('control_operativo.validacion.aprobar_masivo')
+  async aprobarActividadesColaborador(
+    @ActorId() actor: number,
+    @Body() body: AprobarActividadesColaboradorDto,
+  ) {
+    // Aprobar en bloque sigue siendo aprobar: exige también el permiso individual.
+    const alcancesAprobar = await this.access.scopes(
+      actor,
+      'control_operativo.validacion.aprobar',
+    );
+    if (!alcancesAprobar.length) throw ControlOperativoAccess.denied();
+    const data = await this.aprobarActividadesColaboradorUseCase.execute({
+      idUsuario: actor,
+      idTrabajador: body.idTrabajador,
+      idProyecto: body.idProyecto ?? null,
+      totalEsperado: body.totalEsperado,
+    });
+    return ApiResponseDto.success(
+      data,
+      data.omitidas > 0
+        ? `Se aprobaron ${data.aprobadas} actividades; ${data.omitidas} no se pudieron aprobar`
+        : `Se aprobaron ${data.aprobadas} actividades`,
+    );
   }
 
   /**
