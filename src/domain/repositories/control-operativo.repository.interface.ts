@@ -251,6 +251,8 @@ export interface CrearActividadParams {
   descripcionDetallada?: string | null;
   horaInicio?: string; // "HH:mm" o "HH:mm:ss"
   horaFin?: string;
+  /** Horas dedicadas en minutos. Si viene, se usa con_CrearActividadV5 (sin hora de inicio/fin). */
+  minutosDedicados?: number | null;
   linkEvidencia?: string | null;
   idEstadoActividad?: number | null;
   idModalidad?: number | null;
@@ -352,6 +354,8 @@ export interface ActualizarActividadParams {
   descripcionDetallada?: string | null;
   horaInicio?: string;
   horaFin?: string;
+  /** Horas dedicadas en minutos. Si viene, se usa con_ActualizarActividadV5. */
+  minutosDedicados?: number | null;
   linkEvidencia?: string | null;
   idModalidad?: number | null;
   idUsuarioModificacion?: number | null;

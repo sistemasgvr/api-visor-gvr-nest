@@ -725,6 +725,7 @@ export class ControlOperativoController {
     @Body('descripcionDetallada') descripcionDetallada?: string,
     @Body('horaInicio') horaInicio?: string,
     @Body('horaFin') horaFin?: string,
+    @Body('minutosDedicados') minutosDedicados?: number,
     @Body('linkEvidencia') linkEvidencia?: string,
     @Body('idEstadoActividad') idEstadoActividad?: number,
     @Body('idModalidad') idModalidad?: number,
@@ -757,6 +758,10 @@ export class ControlOperativoController {
       descripcionDetallada: descripcionDetallada?.trim() || null,
       horaInicio: horaInicio?.trim() || undefined,
       horaFin: horaFin?.trim() || undefined,
+      minutosDedicados:
+        minutosDedicados != null && Number.isFinite(Number(minutosDedicados))
+          ? Number(minutosDedicados)
+          : null,
       linkEvidencia: linkEvidencia?.trim() || null,
       idEstadoActividad: idEstadoActividad ?? null,
       idModalidad: idModalidad ?? null,
@@ -1685,6 +1690,7 @@ export class ControlOperativoController {
     @Body('descripcionDetallada') descripcionDetallada?: string,
     @Body('horaInicio') horaInicio?: string,
     @Body('horaFin') horaFin?: string,
+    @Body('minutosDedicados') minutosDedicados?: number,
     @Body('linkEvidencia') linkEvidencia?: string,
     @Body('idModalidad') idModalidad?: number,
     @Body('corregirObservacion') corregirObservacion?: boolean,
@@ -1706,6 +1712,10 @@ export class ControlOperativoController {
       descripcionDetallada: descripcionDetallada?.trim() || null,
       horaInicio: horaInicio?.trim() || undefined,
       horaFin: horaFin?.trim() || undefined,
+      minutosDedicados:
+        minutosDedicados != null && Number.isFinite(Number(minutosDedicados))
+          ? Number(minutosDedicados)
+          : null,
       linkEvidencia: linkEvidencia?.trim() || null,
       idModalidad: idModalidad ?? null,
       corregirObservacion: corregirObservacion === true,
