@@ -293,6 +293,54 @@ export interface ValidarActividadParams {
   esAdminTotalValidacion: boolean;
 }
 
+/**
+ * Fila del resumen de la vista «Masivo (Gerencia)» (con_ResumenValidacionMasiva):
+ * un colaborador con sus actividades «Por aprobar» asignadas al revisor.
+ */
+export interface ResumenValidacionMasivaItem {
+  idtrabajador: number;
+  nombretrabajador: string;
+  /** Actividades «Por aprobar» asignadas al revisor. */
+  pendientes: number;
+  /** De esas, cuántas llevan más de 7 días desde la fecha de la jornada. */
+  vencidas: number;
+  /** Fecha (YYYY-MM-DD) de la jornada más antigua pendiente. */
+  fechamasantigua: string | null;
+}
+
+/** Parámetros de la aprobación masiva de un colaborador (con_AprobarActividadesColaborador). */
+export interface AprobarActividadesColaboradorParams {
+  /** Usuario autenticado (auditoría y comprobación del revisor). */
+  idUsuario: number;
+  /** Trabajador del usuario autenticado: solo se aprueba lo asignado a él. */
+  idRevisor: number;
+  /** Colaborador cuyas actividades se aprueban. */
+  idTrabajador: number;
+  /** Si se indica, solo las actividades de ese proyecto. */
+  idProyecto?: number | null;
+  /** Total que vio y confirmó el usuario; si cambió, no se aprueba nada. */
+  totalEsperado: number;
+}
+
+/** Actividad que no se aprobó por una regla de negocio (plan cerrado, saldo excedido, etc.). */
+export interface ActividadOmitidaAprobacionMasiva {
+  idActividad: number;
+  motivo: string;
+}
+
+/** Resultado de la aprobación masiva de un colaborador. */
+export interface AprobarActividadesColaboradorResult {
+  aprobadas: number;
+  omitidas: number;
+  detalleOmitidas: ActividadOmitidaAprobacionMasiva[];
+  /** Última actividad aprobada: contexto de la notificación al colaborador (null si no se aprobó ninguna). */
+  referencia: {
+    idActividad: number;
+    idJornada: number;
+    idProyecto: number;
+  } | null;
+}
+
 /** Parámetros para actualizar una actividad (conactualizaractividad). */
 export interface ActualizarActividadParams {
   idActividad: number;
@@ -710,6 +758,15 @@ export interface IControlOperativoRepository {
   validarActividad(
     params: ValidarActividadParams,
   ): Promise<ActividadCreada | null>;
+  /** Resumen por colaborador de las actividades «Por aprobar» asignadas al revisor (vista «Masivo (Gerencia)»). */
+  listarResumenValidacionMasiva(
+    idRevisor: number,
+    idProyecto?: number | null,
+  ): Promise<ResumenValidacionMasivaItem[]>;
+  /** Aprueba todas las actividades «Por aprobar» de un colaborador asignadas al revisor. */
+  aprobarActividadesColaborador(
+    params: AprobarActividadesColaboradorParams,
+  ): Promise<AprobarActividadesColaboradorResult>;
   eliminarActividad(idActividad: number, idUsuario: number): Promise<boolean>;
   ejecutarCronCierreJornadas(fecha: string): Promise<CronCierreJornadasResult>;
   /** Detecta actividades "Por Aprobar" (374) con más de 7 días desde su creación,

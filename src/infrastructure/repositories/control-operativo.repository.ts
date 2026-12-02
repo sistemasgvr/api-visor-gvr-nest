@@ -24,6 +24,10 @@ import type {
   CrearActividadParams,
   ActualizarActividadParams,
   ValidarActividadParams,
+  ResumenValidacionMasivaItem,
+  AprobarActividadesColaboradorParams,
+  AprobarActividadesColaboradorResult,
+  ActividadOmitidaAprobacionMasiva,
   ActividadCreada,
   CronCierreJornadasResult,
   CronAlertaActividadesSinValidarResult,
@@ -905,6 +909,71 @@ export class ControlOperativoRepository implements IControlOperativoRepository {
       ],
     );
     return rows?.[0] ?? null;
+  }
+
+  async listarResumenValidacionMasiva(
+    idRevisor: number,
+    idProyecto?: number | null,
+  ): Promise<ResumenValidacionMasivaItem[]> {
+    const rows = await this.callPlanRows<ResumenValidacionMasivaItem>(
+      'con_ResumenValidacionMasiva',
+      [idRevisor, idProyecto ?? null],
+    );
+    return (Array.isArray(rows) ? rows : []).map((row) => ({
+      idtrabajador: Number(row.idtrabajador),
+      nombretrabajador: String(row.nombretrabajador ?? '').trim(),
+      pendientes: Number(row.pendientes ?? 0),
+      vencidas: Number(row.vencidas ?? 0),
+      // `date` puede llegar como Date: se normaliza a YYYY-MM-DD sin desfase de zona.
+      fechamasantigua: normalizeStoredValueToYmd(row.fechamasantigua),
+    }));
+  }
+
+  async aprobarActividadesColaborador(
+    params: AprobarActividadesColaboradorParams,
+  ): Promise<AprobarActividadesColaboradorResult> {
+    type Row = {
+      aprobadas: number;
+      omitidas: number;
+      detalleomitidas: { idactividad: number; motivo: string }[] | null;
+      idactividadreferencia: number | null;
+      idjornadareferencia: number | null;
+      idproyectoreferencia: number | null;
+    };
+    // Los errores de negocio (P0001: «la lista cambió», etc.) se traducen en ejecutarPlanificacion.
+    const rows = await this.callPlanRows<Row>(
+      'con_AprobarActividadesColaborador',
+      [
+        params.idUsuario,
+        params.idRevisor,
+        params.idTrabajador,
+        params.idProyecto ?? null,
+        params.totalEsperado,
+      ],
+    );
+    const row = rows?.[0];
+    const detalleOmitidas: ActividadOmitidaAprobacionMasiva[] = (
+      Array.isArray(row?.detalleomitidas) ? row.detalleomitidas : []
+    ).map((item) => ({
+      idActividad: Number(item.idactividad),
+      motivo: String(item.motivo ?? ''),
+    }));
+    const tieneReferencia =
+      row?.idactividadreferencia != null &&
+      row.idjornadareferencia != null &&
+      row.idproyectoreferencia != null;
+    return {
+      aprobadas: Number(row?.aprobadas ?? 0),
+      omitidas: Number(row?.omitidas ?? detalleOmitidas.length),
+      detalleOmitidas,
+      referencia: tieneReferencia
+        ? {
+            idActividad: Number(row.idactividadreferencia),
+            idJornada: Number(row.idjornadareferencia),
+            idProyecto: Number(row.idproyectoreferencia),
+          }
+        : null,
+    };
   }
 
   async eliminarActividad(

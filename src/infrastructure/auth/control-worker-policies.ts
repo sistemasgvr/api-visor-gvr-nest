@@ -114,6 +114,8 @@ export function controlWorkerPolicies(
         ),
         ['asignados', 'todos'],
       ),
+      // Aprobación masiva por colaborador (vista «Masivo (Gerencia)»): solo lo asignado al usuario.
+      ...scoped(['control_operativo.validacion.aprobar_masivo'], ['asignados']),
       ...scoped(
         ['ver', 'crear', 'editar', 'eliminar', 'exportar_excel'].map(
           (a) => `control_operativo.entregables.${a}`,

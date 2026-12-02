@@ -116,6 +116,7 @@ import '../dtos/bim360/projects/obtener-proyectos-new.dto';
 import '../dtos/common/pagination.dto';
 import '../dtos/control-operativo/actualizar-estado-jornada.dto';
 import '../dtos/control-operativo/agregar-evidencias-actividad.dto';
+import '../dtos/control-operativo/aprobar-actividades-colaborador.dto';
 import '../dtos/control-operativo/exportar-actividades-word-masivo.dto';
 import '../dtos/control-operativo/habilitar-jornadas-usuarios.dto';
 import '../dtos/dashboard/rango-fechas.dto';

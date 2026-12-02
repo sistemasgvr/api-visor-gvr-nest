@@ -31,6 +31,8 @@ import { ListarTrabajadoresSinJornadaHoyUseCase } from '../../application/use-ca
 import { ListarValorizacionUseCase } from '../../application/use-cases/control-operativo/listar-valorizacion.use-case';
 import { ObtenerActividadUseCase } from '../../application/use-cases/control-operativo/obtener-actividad.use-case';
 import { ValidarActividadUseCase } from '../../application/use-cases/control-operativo/validar-actividad.use-case';
+import { ListarResumenValidacionMasivaUseCase } from '../../application/use-cases/control-operativo/listar-resumen-validacion-masiva.use-case';
+import { AprobarActividadesColaboradorUseCase } from '../../application/use-cases/control-operativo/aprobar-actividades-colaborador.use-case';
 import { AUTH_REPOSITORY } from '../../domain/repositories/auth.repository.interface';
 import { CONTROL_OPERATIVO_REPOSITORY } from '../../domain/repositories/control-operativo.repository.interface';
 import { AuthRepository } from '../../infrastructure/repositories/auth.repository';
@@ -86,6 +88,8 @@ import { ProyectoModule } from './proyecto.module';
     applicationProvider(ListarDesempenoUseCase),
     applicationProvider(ListarTrabajadoresPorProyectoUseCase),
     applicationProvider(ValidarActividadUseCase),
+    applicationProvider(ListarResumenValidacionMasivaUseCase),
+    applicationProvider(AprobarActividadesColaboradorUseCase),
     applicationProvider(ListarReporteGeneralUseCase),
     applicationProvider(ListarLideresEquipoReporteGeneralUseCase),
     applicationProvider(ListarReporteHorasMesProyectoTrabajadorUseCase),

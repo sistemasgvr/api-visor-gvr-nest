@@ -293,6 +293,8 @@ import { ListarTrabajadoresSinJornadaHoyUseCase } from '../application/use-cases
 import { ListarValorizacionUseCase } from '../application/use-cases/control-operativo/listar-valorizacion.use-case';
 import { ObtenerActividadUseCase } from '../application/use-cases/control-operativo/obtener-actividad.use-case';
 import { ValidarActividadUseCase } from '../application/use-cases/control-operativo/validar-actividad.use-case';
+import { ListarResumenValidacionMasivaUseCase } from '../application/use-cases/control-operativo/listar-resumen-validacion-masiva.use-case';
+import { AprobarActividadesColaboradorUseCase } from '../application/use-cases/control-operativo/aprobar-actividades-colaborador.use-case';
 import { ObtenerActividadesPorValidarPorCoordinadorUseCase } from '../application/use-cases/dashboard/obtener-actividades-por-validar-por-coordinador.use-case';
 import { ObtenerCantidadActividadesObservadasUseCase } from '../application/use-cases/dashboard/obtener-cantidad-actividades-observadas.use-case';
 import { ObtenerCantidadActividadesPendientesUseCase } from '../application/use-cases/dashboard/obtener-cantidad-actividades-pendientes.use-case';
@@ -791,6 +793,11 @@ const dependencies = new Map<Type<any>, InjectionToken[]>([
   [ObtenerActividadUseCase, [CONTROL_OPERATIVO_REPOSITORY]],
   [
     ValidarActividadUseCase,
+    [CONTROL_OPERATIVO_REPOSITORY, BroadcastService, NestLoggerFactory],
+  ],
+  [ListarResumenValidacionMasivaUseCase, [CONTROL_OPERATIVO_REPOSITORY]],
+  [
+    AprobarActividadesColaboradorUseCase,
     [CONTROL_OPERATIVO_REPOSITORY, BroadcastService, NestLoggerFactory],
   ],
   [ObtenerActividadesPorValidarPorCoordinadorUseCase, [DASHBOARD_REPOSITORY]],
