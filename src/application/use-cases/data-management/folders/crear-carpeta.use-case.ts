@@ -54,34 +54,36 @@ export class CrearCarpetaUseCase {
       dto.data?.attributes?.name ||
       'Nueva carpeta';
 
-    if (folderId && ipAddress && userAgent) {
-      try {
-        await this.auditoriaRepository.registrarAccion(
-          userId,
-          'FOLDER_CREATE',
-          'folder',
-          null,
-          `Carpeta creada: ${folderName.substring(0, 100)}`,
-          null,
-          {
-            folderId,
-            projectId,
-            folderName: folderName.substring(0, 100),
-          },
-          ipAddress,
-          userAgent,
-          {
-            projectId,
-            accFolderId: folderId,
-            rol: userRole || null,
-          },
-        );
-      } catch (error) {
-        // No fallar la operación si la auditoría falla
-        console.error(
-          'Error registrando auditoría de creación de carpeta:',
-          error,
-        );
+    if (folderId) {
+      if (ipAddress && userAgent) {
+        try {
+          await this.auditoriaRepository.registrarAccion(
+            userId,
+            'FOLDER_CREATE',
+            'folder',
+            null,
+            `Carpeta creada: ${folderName.substring(0, 100)}`,
+            null,
+            {
+              folderId,
+              projectId,
+              folderName: folderName.substring(0, 100),
+            },
+            ipAddress,
+            userAgent,
+            {
+              projectId,
+              accFolderId: folderId,
+              rol: userRole || null,
+            },
+          );
+        } catch (error) {
+          // No fallar la operación si la auditoría falla
+          console.error(
+            'Error registrando auditoría de creación de carpeta:',
+            error,
+          );
+        }
       }
 
       // Crear recurso en accResources y asignar permisos por defecto
@@ -122,6 +124,8 @@ export class CrearCarpetaUseCase {
                     await this.accResourcesRepository.asignarPermisoUsuario({
                       user_id: usuario.userid,
                       resource_id: recursoResult.id,
+                      // Hereda el nivel que el usuario tiene en el proyecto
+                      permission_level_id: usuario.permissionlevelid,
                       idUsuarioCreacion: userId,
                     });
                   } catch (permisoError) {

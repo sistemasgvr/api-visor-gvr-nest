@@ -53,36 +53,38 @@ export class CrearSubcarpetaUseCase {
     const folderId = resultado?.data?.id;
     const folderName = dto.folderName || 'Nueva subcarpeta';
 
-    if (folderId && ipAddress && userAgent) {
-      try {
-        await this.auditoriaRepository.registrarAccion(
-          userId,
-          'FOLDER_CREATE',
-          'folder',
-          null,
-          `Subcarpeta creada: ${folderName.substring(0, 100)}`,
-          null,
-          {
-            folderId,
-            projectId,
-            parentFolderId,
-            folderName: folderName.substring(0, 100),
-          },
-          ipAddress,
-          userAgent,
-          {
-            projectId,
-            accFolderId: folderId,
-            accParentFolderId: parentFolderId,
-            rol: userRole || null,
-          },
-        );
-      } catch (error) {
-        // No fallar la operación si la auditoría falla
-        console.error(
-          'Error registrando auditoría de creación de subcarpeta:',
-          error,
-        );
+    if (folderId) {
+      if (ipAddress && userAgent) {
+        try {
+          await this.auditoriaRepository.registrarAccion(
+            userId,
+            'FOLDER_CREATE',
+            'folder',
+            null,
+            `Subcarpeta creada: ${folderName.substring(0, 100)}`,
+            null,
+            {
+              folderId,
+              projectId,
+              parentFolderId,
+              folderName: folderName.substring(0, 100),
+            },
+            ipAddress,
+            userAgent,
+            {
+              projectId,
+              accFolderId: folderId,
+              accParentFolderId: parentFolderId,
+              rol: userRole || null,
+            },
+          );
+        } catch (error) {
+          // No fallar la operación si la auditoría falla
+          console.error(
+            'Error registrando auditoría de creación de subcarpeta:',
+            error,
+          );
+        }
       }
 
       // Crear recurso en accResources y asignar permisos por defecto
@@ -130,6 +132,8 @@ export class CrearSubcarpetaUseCase {
                       await this.accResourcesRepository.asignarPermisoUsuario({
                         user_id: usuario.userid,
                         resource_id: recursoResult.id,
+                        // Hereda el nivel que el usuario tiene en el proyecto
+                        permission_level_id: usuario.permissionlevelid,
                         idUsuarioCreacion: userId,
                       });
                     } catch (permisoError) {
