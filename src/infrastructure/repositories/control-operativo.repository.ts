@@ -4,6 +4,7 @@ import { Injectable, Inject } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { DatabaseFunctionService } from '../database/database-function.service';
+import { EnlaceEvidenciaService } from '../storage/enlace-evidencia.service';
 import { MinioStorageService } from '../storage/minio-storage.service';
 import type {
   IControlOperativoRepository,
@@ -175,6 +176,7 @@ export class ControlOperativoRepository implements IControlOperativoRepository {
     @InjectDataSource()
     private readonly dataSource: DataSource,
     private readonly minioStorage: MinioStorageService,
+    private readonly enlacesEvidencia: EnlaceEvidenciaService,
   ) {}
 
   private async mapEvidenciasViewUrls(
@@ -1132,9 +1134,9 @@ export class ControlOperativoRepository implements IControlOperativoRepository {
     const evidenciasPorActividad = new Map<number, string[]>();
     if (actividadesIds.length) {
       const evRows = await this.dataSource.query<
-        { idactividad: number; url: string }[]
+        { id: number; idactividad: number }[]
       >(
-        `SELECT cae.idactividad, ga.url
+        `SELECT cae.id, cae.idactividad
          FROM conactividadevidencia cae
          INNER JOIN genarchivo ga ON ga.id = cae.idarchivo AND ga.estado = 1
          WHERE cae.estado = 1
@@ -1144,12 +1146,9 @@ export class ControlOperativoRepository implements IControlOperativoRepository {
       );
       for (const ev of evRows ?? []) {
         const idAct = Number(ev.idactividad);
-        const urlRaw = ev.url != null ? String(ev.url).trim() : '';
-        if (!Number.isFinite(idAct) || idAct < 1 || !urlRaw) continue;
-        const viewUrl =
-          await this.minioStorage.resolveViewUrlForEvidenciaStoredUrl(urlRaw);
+        if (!Number.isFinite(idAct) || idAct < 1) continue;
         const arr = evidenciasPorActividad.get(idAct) ?? [];
-        arr.push(viewUrl);
+        arr.push(this.enlacesEvidencia.crearUrl(Number(ev.id)));
         evidenciasPorActividad.set(idAct, arr);
       }
     }

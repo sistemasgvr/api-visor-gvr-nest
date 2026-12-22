@@ -1,4 +1,5 @@
 {
+  "src/presentation/controllers/evidencia-publica.controller.ts": "05184d4e5978d4087f32b7606f27c6922103ffdbbb1444057f1e4f108cb6a112",
   "src/presentation/dtos/login.dto.ts": "b3ec7fda333b1f4baf237651dd98be22be834aaba126ca184dcae065db660d63",
   "src/presentation/dtos/register.dto.ts": "77ea28bb09b121b6870a51d67bcb6cbea2b90ec72f92e6481adf74c005a0bf17",
   "src/presentation/controllers/acc-account-users.controller.ts": "0af406fe4268cd8f7c304ba3b2635f8fb800e4e65e48035ae6c47a6829ce7d80",

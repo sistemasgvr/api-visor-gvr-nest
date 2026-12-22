@@ -1,6 +1,7 @@
 import type { DataSource } from 'typeorm';
 import { ControlOperativoRepository } from './control-operativo.repository';
 import type { DatabaseFunctionService } from '../database/database-function.service';
+import type { EnlaceEvidenciaService } from '../storage/enlace-evidencia.service';
 import type { MinioStorageService } from '../storage/minio-storage.service';
 import {
   ForbiddenError,
@@ -15,6 +16,9 @@ describe('Contrato PostgreSQL de jornadas versionadas', () => {
     { callFunction, callFunctionSingle } as unknown as DatabaseFunctionService,
     { query } as unknown as DataSource,
     {} as MinioStorageService,
+    {
+      crearUrl: (id: number) => `https://api.test/evidencias/${id}`,
+    } as EnlaceEvidenciaService,
   );
   const params = {
     idTrabajadores: [101, 102],
@@ -27,6 +31,19 @@ describe('Contrato PostgreSQL de jornadas versionadas', () => {
     callFunction.mockReset().mockResolvedValue([]);
     callFunctionSingle.mockReset().mockResolvedValue(null);
     query.mockReset().mockResolvedValue([]);
+  });
+
+  it('entrega enlaces permanentes de evidencias en el reporte general', async () => {
+    callFunction.mockResolvedValue([{ id: 40, total_count: 1 }]);
+    query.mockResolvedValue([
+      { id: 7, idactividad: 40 },
+      { id: 9, idactividad: 40 },
+    ]);
+    const { data } = await repository.listarReporteGeneral({});
+    expect(data[0].evidenciasImagenes).toEqual([
+      'https://api.test/evidencias/7',
+      'https://api.test/evidencias/9',
+    ]);
   });
 
   it('envía el lote con el orden exacto de argumentos SQL', async () => {

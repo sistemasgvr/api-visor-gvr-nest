@@ -17,6 +17,7 @@ import {
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { randomUUID } from 'crypto';
+import type { Readable } from 'stream';
 import {
   buildEvidenciaArchivoObjectName,
   buildEvidenciaObjectKey,
@@ -399,6 +400,28 @@ export class MinioStorageService implements MinioStoragePort {
     const { client, bucket } = this.requireClient();
     const k = normalizeS3ObjectKey(key);
     await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: k }));
+  }
+
+  /** Lee una evidencia guardada; `null` si no es una evidencia o el archivo ya no existe. */
+  async leerEvidencia(
+    stored: string,
+  ): Promise<{ contenido: Readable; tamano?: number } | null> {
+    const { client, bucket } = this.requireClient();
+    const key = objectKeyFromStoredFileUrl(stored, bucket);
+    if (!key || !isEvidenciaMinioObjectKey(key)) return null;
+    try {
+      const objeto = await client.send(
+        new GetObjectCommand({ Bucket: bucket, Key: key }),
+      );
+      if (!objeto.Body) return null;
+      return {
+        contenido: objeto.Body as Readable,
+        tamano: objeto.ContentLength,
+      };
+    } catch (error: unknown) {
+      if ((error as { name?: string }).name === 'NoSuchKey') return null;
+      throw error;
+    }
   }
 
   async getPresignedGetUrl(

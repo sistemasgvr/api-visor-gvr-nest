@@ -41091,6 +41091,45 @@
       "summary": "Eliminar actividad",
       "description": "Solo si está en estado \"Por aprobar\"."
     },
+    "EvidenciaPublicaController_ver": {
+      "controller": "EvidenciaPublicaController",
+      "method": "ver",
+      "verb": "get",
+      "status": 200,
+      "response": {
+        "type": "string",
+        "format": "binary"
+      },
+      "params": [
+        {
+          "kind": "Param",
+          "name": "id",
+          "schema": {
+            "type": "number"
+          },
+          "required": true,
+          "source": "@Param('id', ParseIntPipe) id: number"
+        },
+        {
+          "kind": "Param",
+          "name": "firma",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "source": "@Param('firma') firma: string"
+        }
+      ],
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": false,
+      "contextual": true,
+      "permission": [],
+      "source": "src/presentation/controllers/evidencia-publica.controller.ts",
+      "summary": "Ver evidencia desde un enlace permanente",
+      "description": "Enlace firmado incluido en el Excel del reporte general. Solo da lectura a esa evidencia."
+    },
     "AsistenciaController_obtenerEstado": {
       "controller": "AsistenciaController",
       "method": "obtenerEstado",
@@ -53392,11 +53431,8 @@
         },
         "fechamasantigua": {
           "type": "string",
-          "nullable": true
-        },
-        "habilitadopor": {
-          "type": "string",
-          "nullable": true
+          "nullable": true,
+          "description": "Fecha (YYYY-MM-DD) de la jornada más antigua pendiente."
         }
       },
       "required": [
@@ -53411,6 +53447,237 @@
       "type": "object",
       "properties": {
         "aprobadas": {
+          "type": "number"
+        },
+        "omitidas": {
+          "type": "number"
+        },
+        "detalleOmitidas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ActividadOmitidaAprobacionMasiva"
+          }
+        }
+      },
+      "required": [
+        "aprobadas",
+        "omitidas",
+        "detalleOmitidas"
+      ]
+    },
+    "ActividadOmitidaAprobacionMasiva": {
+      "type": "object",
+      "properties": {
+        "idActividad": {
+          "type": "number"
+        },
+        "motivo": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "idActividad",
+        "motivo"
+      ]
+    },
+    "EstadoAsistencia": {
+      "type": "object",
+      "properties": {
+        "habilitado": {
+          "type": "boolean"
+        },
+        "servidor": {
+          "type": "object",
+          "properties": {
+            "fecha": {
+              "type": "string"
+            },
+            "hora": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "fecha",
+            "hora"
+          ]
+        },
+        "trabajador": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "number"
+            },
+            "nombrecompleto": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "nombrecompleto"
+          ]
+        },
+        "dia": {
+          "$ref": "#/components/schemas/DiaAsistencia"
+        }
+      },
+      "required": [
+        "habilitado",
+        "servidor",
+        "trabajador",
+        "dia"
+      ]
+    },
+    "DiaAsistencia": {
+      "type": "object",
+      "properties": {
+        "fecha": {
+          "type": "string"
+        },
+        "diasemana": {
+          "type": "number"
+        },
+        "eshoy": {
+          "type": "boolean"
+        },
+        "tienecalendario": {
+          "type": "boolean"
+        },
+        "laborable": {
+          "type": "boolean"
+        },
+        "esferiado": {
+          "type": "boolean"
+        },
+        "nombreferiado": {
+          "type": "string",
+          "nullable": true
+        },
+        "turnos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/TurnoAsistencia"
+          }
+        },
+        "programados": {
+          "type": "number"
+        },
+        "completados": {
+          "type": "number"
+        },
+        "minutosregistrados": {
+          "type": "number"
+        },
+        "minutostardanza": {
+          "type": "number"
+        },
+        "minutosextras": {
+          "type": "number"
+        },
+        "siguiente": {
+          "type": "object",
+          "properties": {
+            "orden": {
+              "type": "number"
+            },
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "ingreso",
+                "salida"
+              ]
+            }
+          },
+          "required": [
+            "orden",
+            "tipo"
+          ],
+          "nullable": true
+        },
+        "puedemarcar": {
+          "type": "boolean"
+        },
+        "puedehabilitar": {
+          "type": "boolean"
+        },
+        "horasextrasautorizadas": {
+          "type": "boolean"
+        },
+        "minutosextrasautorizados": {
+          "type": "number",
+          "nullable": true
+        },
+        "observaciones": {
+          "type": "string",
+          "nullable": true
+        },
+        "comentario": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/ComentarioDiaAsistencia"
+            }
+          ],
+          "nullable": true
+        },
+        "eventos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/EventoDiaAsistencia"
+          }
+        },
+        "estado": {
+          "type": "string",
+          "enum": [
+            "pendiente",
+            "en_curso",
+            "completo",
+            "incompleto",
+            "no_laborable",
+            "futuro",
+            "tardanza"
+          ]
+        },
+        "aviso": {
+          "type": "string",
+          "nullable": true
+        },
+        "habilitadopor": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "fecha",
+        "diasemana",
+        "eshoy",
+        "tienecalendario",
+        "laborable",
+        "esferiado",
+        "nombreferiado",
+        "turnos",
+        "programados",
+        "completados",
+        "minutosregistrados",
+        "minutostardanza",
+        "minutosextras",
+        "siguiente",
+        "puedemarcar",
+        "puedehabilitar",
+        "horasextrasautorizadas",
+        "minutosextrasautorizados",
+        "observaciones",
+        "comentario",
+        "eventos",
+        "estado"
+      ]
+    },
+    "TurnoAsistencia": {
+      "type": "object",
+      "properties": {
+        "idturnoasistencia": {
+          "type": "number",
+          "nullable": true
+        },
+        "orden": {
           "type": "number"
         },
         "nombre": {
@@ -53697,24 +53964,80 @@
         "dias": {
           "type": "array",
           "items": {
-            "$ref": "#/components/schemas/ActividadOmitidaAprobacionMasiva"
+            "type": "object",
+            "properties": {
+              "diasemana": {
+                "type": "number"
+              },
+              "laborable": {
+                "type": "boolean"
+              },
+              "horaentrada": {
+                "type": "string",
+                "nullable": true
+              },
+              "horasalida": {
+                "type": "string",
+                "nullable": true
+              },
+              "minutosrefrigerio": {
+                "type": "number"
+              },
+              "minutosefectivos": {
+                "type": "number"
+              },
+              "turnos": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TurnoCalendario"
+                }
+              }
+            },
+            "required": [
+              "diasemana",
+              "laborable",
+              "horaentrada",
+              "horasalida",
+              "minutosrefrigerio",
+              "minutosefectivos",
+              "turnos"
+            ]
           }
         }
       },
       "required": [
-        "aprobadas",
-        "omitidas",
-        "detalleOmitidas"
+        "idcalendario",
+        "idversion",
+        "publicada",
+        "dias"
       ]
     },
-    "ActividadOmitidaAprobacionMasiva": {
+    "TurnoCalendario": {
       "type": "object",
       "properties": {
-        "idActividad": {
+        "id": {
           "type": "number"
         },
-        "motivo": {
+        "orden": {
+          "type": "number"
+        },
+        "nombre": {
           "type": "string"
+        },
+        "horaentrada": {
+          "type": "string"
+        },
+        "horasalida": {
+          "type": "string"
+        },
+        "minutosrefrigerio": {
+          "type": "number"
+        },
+        "minutostolerancia": {
+          "type": "number"
+        },
+        "minutosefectivos": {
+          "type": "number"
         }
       },
       "required": [

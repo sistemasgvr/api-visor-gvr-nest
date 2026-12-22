@@ -37,7 +37,9 @@ import { AUTH_REPOSITORY } from '../../domain/repositories/auth.repository.inter
 import { CONTROL_OPERATIVO_REPOSITORY } from '../../domain/repositories/control-operativo.repository.interface';
 import { AuthRepository } from '../../infrastructure/repositories/auth.repository';
 import { ControlOperativoRepository } from '../../infrastructure/repositories/control-operativo.repository';
+import { EnlaceEvidenciaService } from '../../infrastructure/storage/enlace-evidencia.service';
 import { ControlOperativoController } from '../../presentation/controllers/control-operativo.controller';
+import { EvidenciaPublicaController } from '../../presentation/controllers/evidencia-publica.controller';
 import { applicationProvider } from '../application.providers';
 import { BroadcastModule } from './broadcast.module';
 import { AuthenticationModule } from './platform/authentication.module';
@@ -53,8 +55,9 @@ import { ProyectoModule } from './proyecto.module';
     StorageModule,
     AuthenticationModule,
   ],
-  controllers: [ControlOperativoController],
+  controllers: [ControlOperativoController, EvidenciaPublicaController],
   providers: [
+    EnlaceEvidenciaService,
     {
       provide: CONTROL_OPERATIVO_REPOSITORY,
       useClass: ControlOperativoRepository,
