@@ -4,6 +4,16 @@ import type { AutodeskDataManagementPort } from '../../../ports/autodesk/data-ma
 import { type IAccRepository } from '../../../../domain/repositories/acc.repository.interface';
 import { type IAuditoriaRepository } from '../../../../domain/repositories/auditoria.repository.interface';
 
+export interface DescargaItemSolicitud {
+  userId: number;
+  projectId: string;
+  itemId: string;
+  versionId?: string;
+  ipAddress?: string;
+  userAgent?: string;
+  userRole?: string;
+}
+
 export class DescargarItemUseCase {
   constructor(
     private readonly autodeskApiService: AutodeskDataManagementPort,
@@ -13,15 +23,27 @@ export class DescargarItemUseCase {
     private readonly auditoriaRepository: IAuditoriaRepository,
   ) {}
 
-  async execute(
-    userId: number,
-    projectId: string,
-    itemId: string,
-    queryParams: any,
-    ipAddress?: string,
-    userAgent?: string,
-    userRole?: string,
-  ): Promise<any> {
+  /** El archivo pasa por la API como flujo; `signal` lo corta si el cliente se va. */
+  async execute(solicitud: DescargaItemSolicitud, signal?: AbortSignal) {
+    const { url, fileName } = await this.resolverUrl(solicitud);
+    const descarga = await this.autodeskApiService.abrirDescarga(url, signal);
+    await this.auditar(solicitud, fileName);
+    return { ...descarga, fileName };
+  }
+
+  /** El navegador descarga directamente desde Autodesk con una URL temporal. */
+  async obtenerUrl(solicitud: DescargaItemSolicitud) {
+    const { url, fileName } = await this.resolverUrl(solicitud);
+    await this.auditar(solicitud, fileName);
+    return { url, fileName };
+  }
+
+  private async resolverUrl({
+    userId,
+    projectId,
+    itemId,
+    versionId,
+  }: DescargaItemSolicitud) {
     const token =
       await this.accRepository.obtenerToken3LeggedPorUsuario(userId);
 
@@ -37,27 +59,25 @@ export class DescargarItemUseCase {
       );
     }
 
-    const rawVersionId = queryParams?.versionId;
-    const versionId =
-      rawVersionId != null && rawVersionId !== ''
-        ? (Array.isArray(rawVersionId)
-            ? String(rawVersionId[0])
-            : String(rawVersionId)
-          ).trim()
-        : undefined;
-    const resultado = versionId
-      ? await this.autodeskApiService.descargarItemPorVersion(
-          token.tokenAcceso,
-          projectId,
-          versionId,
-        )
-      : await this.autodeskApiService.descargarItem(
-          token.tokenAcceso,
-          projectId,
-          itemId,
-        );
+    return this.autodeskApiService.obtenerUrlDescarga(
+      token.tokenAcceso,
+      projectId,
+      itemId,
+      versionId,
+    );
+  }
 
-    // Registrar auditoría de descarga
+  private async auditar(
+    {
+      userId,
+      projectId,
+      itemId,
+      ipAddress,
+      userAgent,
+      userRole,
+    }: DescargaItemSolicitud,
+    fileName: string,
+  ): Promise<void> {
     if (ipAddress && userAgent) {
       try {
         await this.auditoriaRepository.registrarAccion(
@@ -70,7 +90,7 @@ export class DescargarItemUseCase {
           {
             itemId,
             projectId,
-            fileName: resultado.fileName || 'unknown',
+            fileName,
           },
           ipAddress,
           userAgent,
@@ -88,7 +108,5 @@ export class DescargarItemUseCase {
         );
       }
     }
-
-    return resultado;
   }
 }

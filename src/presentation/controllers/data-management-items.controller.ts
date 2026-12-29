@@ -20,6 +20,8 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { getUploadMaxFileSizeBytes } from '../../config/upload.constants';
 import type { Request, Response } from 'express';
+import { pipeline } from 'stream/promises';
+import { contentDispositionAdjunto } from '../../infrastructure/http/content-disposition';
 import { JwtAuthGuard } from '../../infrastructure/auth/jwt-auth.guard';
 import { ApiResponseDto } from '../dtos/common/api-response.dto';
 import { DocumentAccessService } from '../../application/services/document-access.service';
@@ -27,7 +29,10 @@ import { RequestInfoHelper } from '../http/request-info.helper';
 
 // Use cases - Grupo 1
 import { ObtenerItemPorIdUseCase } from '../../application/use-cases/data-management/items/obtener-item-por-id.use-case';
-import { DescargarItemUseCase } from '../../application/use-cases/data-management/items/descargar-item.use-case';
+import {
+  DescargarItemUseCase,
+  type DescargaItemSolicitud,
+} from '../../application/use-cases/data-management/items/descargar-item.use-case';
 import { ObtenerStorageUrlItemUseCase } from '../../application/use-cases/data-management/items/obtener-storage-url-item.use-case';
 import { ObtenerItemPadreUseCase } from '../../application/use-cases/data-management/items/obtener-item-padre.use-case';
 import { ObtenerReferenciasItemUseCase } from '../../application/use-cases/data-management/items/obtener-referencias-item.use-case';
@@ -354,7 +359,6 @@ export class DataManagementItemsController {
     @Param('projectId') projectId: string,
     @Param('itemId') itemId: string,
     @Query('versionId') versionIdQuery: string | undefined,
-    @Query() queryParams: any,
     @Res() res: Response,
   ) {
     // Nivel del proyecto/carpeta (useraccaccess); el rol sólo aporta el acceso total.
@@ -364,36 +368,85 @@ export class DataManagementItemsController {
       itemId,
       'download',
     );
-    const user = request.user!;
-    const requestInfo = RequestInfoHelper.extract(request);
-    const userRole =
-      user?.roles && Array.isArray(user.roles) && user.roles.length > 0
-        ? user.roles[0]?.nombre || user.roles[0]?.name || undefined
-        : undefined;
-    const versionId =
-      typeof versionIdQuery === 'string' && versionIdQuery.trim() !== ''
-        ? versionIdQuery.trim()
-        : Array.isArray(queryParams?.versionId) &&
-            queryParams.versionId.length > 0
-          ? String(queryParams.versionId[0]).trim()
-          : undefined;
-    const resultado = await this.descargarItemUseCase.execute(
-      user.sub,
+    // Si el cliente cancela, también se corta la descarga desde Autodesk.
+    const cancelacion = new AbortController();
+    res.once('close', () => cancelacion.abort());
+
+    try {
+      const descarga = await this.descargarItemUseCase.execute(
+        this.solicitudDescarga(request, projectId, itemId, versionIdQuery),
+        cancelacion.signal,
+      );
+      res.set({
+        'Content-Type': 'application/octet-stream',
+        'Content-Disposition': contentDispositionAdjunto(descarga.fileName),
+        // Evita que el proxy acumule el archivo antes de enviarlo.
+        'X-Accel-Buffering': 'no',
+      });
+      if (descarga.tamano) res.set('Content-Length', descarga.tamano);
+      if (descarga.codificacion)
+        res.set('Content-Encoding', descarga.codificacion);
+      await pipeline(descarga.contenido, res);
+    } catch (error) {
+      if (cancelacion.signal.aborted) return;
+      if (!res.headersSent) throw error;
+      // Con la respuesta iniciada solo queda cortarla: el cliente detecta el fallo.
+      res.destroy();
+    }
+  }
+
+  /**
+   * GET - Obtener una URL temporal para descargar directamente desde Autodesk
+   * GET /data-management/items/:projectId/:itemId/download-url
+   */
+  @ApiOperation({
+    summary: 'URL temporal de descarga directa',
+    description:
+      'Mismo permiso y auditoría que la descarga, sin pasar el archivo por la API. Query versionId opcional.',
+  })
+  @Get(':projectId/:itemId/download-url')
+  @HttpCode(HttpStatus.OK)
+  @DocumentLevelAccess()
+  async obtenerUrlDescarga(
+    @Req() request: Request,
+    @Param('projectId') projectId: string,
+    @Param('itemId') itemId: string,
+    @Query('versionId') versionIdQuery: string | undefined,
+  ) {
+    await this.documentAccess.assertItem(
+      this.actor(request),
       projectId,
       itemId,
-      { ...queryParams, versionId },
-      requestInfo.ipAddress,
-      requestInfo.userAgent,
-      userRole,
+      'download',
     );
+    const resultado = await this.descargarItemUseCase.obtenerUrl(
+      this.solicitudDescarga(request, projectId, itemId, versionIdQuery),
+    );
+    return ApiResponseDto.success(resultado, 'Descarga lista');
+  }
 
-    res.set({
-      'Content-Type': 'application/octet-stream',
-      'Content-Disposition': `attachment; filename="${resultado.fileName}"`,
-      'Content-Length': resultado.data.length,
-    });
-
-    res.send(resultado.data);
+  private solicitudDescarga(
+    request: Request,
+    projectId: string,
+    itemId: string,
+    versionIdQuery: unknown,
+  ): DescargaItemSolicitud {
+    const user = request.user!;
+    const { ipAddress, userAgent } = RequestInfoHelper.extract(request);
+    const rol = Array.isArray(user.roles) ? user.roles[0] : undefined;
+    const version: unknown = Array.isArray(versionIdQuery)
+      ? versionIdQuery[0]
+      : versionIdQuery;
+    return {
+      userId: user.sub,
+      projectId,
+      itemId,
+      versionId:
+        typeof version === 'string' ? version.trim() || undefined : undefined,
+      ipAddress,
+      userAgent,
+      userRole: rol?.nombre || rol?.name || undefined,
+    };
   }
 
   /**

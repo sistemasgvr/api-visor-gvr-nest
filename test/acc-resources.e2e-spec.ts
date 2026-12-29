@@ -1,10 +1,26 @@
+import { Global, Module } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Request } from 'express';
+import { DocumentAccessService } from '../src/application/services/document-access.service';
 import { AccResourcesModule } from '../src/composition/modules/acc-resources.module';
 import { DatabaseFunctionService } from '../src/infrastructure/database/database-function.service';
 import { AccResourcesController } from '../src/presentation/controllers/acc-resources.controller';
 
+const documentAccess = {
+  assertRegistration: jest.fn(),
+  assertResource: jest.fn(),
+};
+
+// En la aplicación lo aporta el módulo global de autorización.
+@Global()
+@Module({
+  providers: [{ provide: DocumentAccessService, useValue: documentAccess }],
+  exports: [DocumentAccessService],
+})
+class DocumentAccessTestModule {}
+
 describe('Carga de permisos del proyecto ACC', () => {
+  const request = { user: { id: 1, sub: 1 } } as Request;
   let module: TestingModule;
   let controller: AccResourcesController;
   const database = {
@@ -13,7 +29,9 @@ describe('Carga de permisos del proyecto ACC', () => {
   };
 
   beforeAll(async () => {
-    module = await Test.createTestingModule({ imports: [AccResourcesModule] })
+    module = await Test.createTestingModule({
+      imports: [DocumentAccessTestModule, AccResourcesModule],
+    })
       .overrideProvider(DatabaseFunctionService)
       .useValue(database)
       .compile();
@@ -36,8 +54,14 @@ describe('Carga de permisos del proyecto ACC', () => {
         resource_type: 'project',
         name: 'Proyecto',
       },
-      { user: { id: 1, sub: 1 } } as Request,
+      request,
     );
+
+    expect(documentAccess.assertRegistration).toHaveBeenCalledWith(1, {
+      externalId: 'b.b49b0876-3ea4-49a6-9819-a35ceffb6fb4',
+      type: 'project',
+      parentId: undefined,
+    });
 
     expect(response).toMatchObject({ status: 201, data: { id: 78 } });
     expect(database.callFunctionSingle).toHaveBeenCalledWith(
@@ -71,10 +95,17 @@ describe('Carga de permisos del proyecto ACC', () => {
     const users = [{ id: 601, userid: 25, permissionlevelcode: 'admin' }];
     database.callFunction.mockResolvedValue(users);
 
-    await expect(controller.listResourceUsers('78')).resolves.toMatchObject({
+    await expect(
+      controller.listResourceUsers(request, '78'),
+    ).resolves.toMatchObject({
       status: 200,
       data: users,
     });
+    expect(documentAccess.assertResource).toHaveBeenCalledWith(
+      1,
+      { resourceId: 78 },
+      'view',
+    );
     expect(database.callFunction).toHaveBeenCalledWith(
       'acc_ListarUsuariosRecurso',
       [78],

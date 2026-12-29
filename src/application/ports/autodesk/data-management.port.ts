@@ -115,11 +115,20 @@ export interface AutodeskDataManagementPort {
     projectId: string,
     itemId: string,
   ): Promise<any>;
-  descargarItemPorVersion(
+  obtenerUrlDescarga(
     accessToken: string,
     projectId: string,
-    versionId: string,
-  ): Promise<any>;
+    itemId: string,
+    versionId?: string,
+  ): Promise<{ url: string; fileName: string; storageId: string }>;
+  abrirDescarga(
+    url: string,
+    signal?: AbortSignal,
+  ): Promise<{
+    contenido: NodeJS.ReadableStream;
+    tamano?: string;
+    codificacion?: string;
+  }>;
   eliminarBucket(
     accessToken: string,
     bucketKey: string,

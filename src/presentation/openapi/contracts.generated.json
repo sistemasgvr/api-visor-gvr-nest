@@ -22118,15 +22118,6 @@
           },
           "required": true,
           "source": "@Query('versionId') versionIdQuery: string | undefined"
-        },
-        {
-          "kind": "Query",
-          "schema": {
-            "description": "Contenido JSON de estructura variable definido por el proveedor o la consulta de esta operación.",
-            "x-dynamic-json": true
-          },
-          "required": true,
-          "source": "@Query() queryParams: any"
         }
       ],
       "file": false,
@@ -22138,6 +22129,86 @@
       "source": "src/presentation/controllers/data-management-items.controller.ts",
       "summary": "Descargar binario del archivo",
       "description": "Query versionId opcional para historial; audita rol del usuario JWT."
+    },
+    "DataManagementItemsController_obtenerUrlDescarga": {
+      "controller": "DataManagementItemsController",
+      "method": "obtenerUrlDescarga",
+      "verb": "get",
+      "status": 200,
+      "response": {
+        "type": "object",
+        "required": [
+          "data",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "fileName": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "fileName"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "example": "Descarga lista"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              200
+            ],
+            "example": 200
+          }
+        }
+      },
+      "params": [
+        {
+          "kind": "Param",
+          "name": "projectId",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "source": "@Param('projectId') projectId: string"
+        },
+        {
+          "kind": "Param",
+          "name": "itemId",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "source": "@Param('itemId') itemId: string"
+        },
+        {
+          "kind": "Query",
+          "name": "versionId",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "source": "@Query('versionId') versionIdQuery: string | undefined"
+        }
+      ],
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": true,
+      "contextual": false,
+      "permission": [],
+      "source": "src/presentation/controllers/data-management-items.controller.ts",
+      "summary": "URL temporal de descarga directa",
+      "description": "Mismo permiso y auditoría que la descarga, sin pasar el archivo por la API. Query versionId opcional."
     },
     "DataManagementItemsController_obtenerStorageUrl": {
       "controller": "DataManagementItemsController",

@@ -1,6 +1,7 @@
 import { UPLOAD_S3_HTTP_TIMEOUT_MS } from '../../config/upload.constants';
 import { translateAutodeskApiEnglishFragment } from './autodesk-error-i18n';
 import { AutodeskClientBase } from './autodesk-client.base';
+import { contentDispositionAdjunto } from '../http/content-disposition';
 
 export class AutodeskDataManagementClient extends AutodeskClientBase {
   async obtenerHubs(
@@ -1207,36 +1208,105 @@ export class AutodeskDataManagementClient extends AutodeskClientBase {
     }
   }
 
-  async descargarItemPorVersion(
+  /** URL temporal de Autodesk que descarga el archivo con su nombre original. */
+  async obtenerUrlDescarga(
     accessToken: string,
     projectId: string,
-    versionId: string,
-  ): Promise<any> {
+    itemId: string,
+    versionId?: string,
+  ): Promise<{ url: string; fileName: string; storageId: string }> {
     try {
-      if (!accessToken || !projectId || !versionId) {
-        throw new Error('Token, projectId y versionId son requeridos');
+      if (!accessToken || !projectId || !itemId) {
+        throw new Error('Token, projectId y itemId son requeridos');
       }
 
-      const { storageUrl, fileName, storageId } =
-        await this.obtenerStorageUrlPorVersion(
+      let version: any;
+      let fileName: string | undefined;
+      if (versionId) {
+        version = (
+          await this.obtenerVersionPorId(accessToken, projectId, versionId)
+        ).data;
+        fileName =
+          version?.attributes?.displayName || version?.attributes?.name;
+      } else {
+        const item = await this.obtenerItemPorId(
           accessToken,
           projectId,
-          versionId,
+          itemId,
         );
+        const tipId = item.data?.relationships?.tip?.data?.id;
+        version = item.included?.find(
+          (inc: any) => inc.type === 'versions' && inc.id === tipId,
+        );
+        if (!version?.relationships?.storage?.data?.id && tipId) {
+          version = (
+            await this.obtenerVersionPorId(accessToken, projectId, tipId)
+          ).data;
+        }
+        fileName = item.data?.attributes?.displayName;
+      }
+      fileName = fileName || 'archivo_descargado';
 
-      const fileResponse = await this.httpClient.get<any>(storageUrl, {
-        responseType: 'arraybuffer',
+      const storageId: string | undefined =
+        version?.relationships?.storage?.data?.id;
+      if (!storageId) {
+        throw new Error('No se encontró el storage ID del archivo');
+      }
+      const matches = storageId.match(
+        /urn:adsk\.objects:os\.object:([^/]+)\/(.+)/,
+      );
+      if (!matches) {
+        throw new Error(`Formato de storage ID inválido: ${storageId}`);
+      }
+
+      const baseUrl =
+        this.configService.get<string>('AUTODESK_API_BASE_URL') ||
+        'https://developer.api.autodesk.com';
+      const params = new URLSearchParams({
+        minutesExpiration: '5',
+        'response-content-disposition': contentDispositionAdjunto(fileName),
       });
+      const firmada = await this.httpClient.get<any>(
+        `${baseUrl}/oss/v2/buckets/${encodeURIComponent(matches[1])}/objects/${encodeURIComponent(matches[2])}/signeds3download?${params}`,
+        { headers: { Authorization: `Bearer ${accessToken}` } },
+      );
+      if (!firmada.data?.url) {
+        throw new Error('No se recibió URL firmada en la respuesta');
+      }
 
-      return {
-        data: fileResponse.data,
-        fileName: fileName,
-        storageId: storageId,
-      };
+      return { url: firmada.data.url, fileName, storageId };
     } catch (error: any) {
       throw new Error(
-        `Error al descargar versión del item: ${error.response?.data?.message || error.message}`,
+        `Error al obtener la descarga: ${error.response?.data?.message || error.message}`,
       );
+    }
+  }
+
+  /** Abre el archivo como flujo: nunca se carga completo en memoria. */
+  async abrirDescarga(
+    url: string,
+    signal?: AbortSignal,
+  ): Promise<{
+    contenido: NodeJS.ReadableStream;
+    tamano?: string;
+    codificacion?: string;
+  }> {
+    try {
+      const respuesta = await this.httpClient.get<NodeJS.ReadableStream>(url, {
+        responseType: 'stream',
+        // Se reenvían los bytes originales para que Content-Length coincida.
+        decompress: false,
+        // Una descarga grande puede durar más que el timeout general; la corta `signal`.
+        timeout: 0,
+        signal,
+      });
+      return {
+        contenido: respuesta.data,
+        tamano: respuesta.headers['content-length'],
+        codificacion: respuesta.headers['content-encoding'],
+      };
+    } catch (error: any) {
+      throw new Error(`Error al descargar el archivo: ${error.message}`);
     }
   }
 

@@ -42,7 +42,7 @@ function verify() {
     const actual = createHash('sha256').update(JSON.stringify(shape)).digest('hex');
     assert.equal(actual, digest, `Contrato modificado: ${file}`);
   }
-  const controllers = fs.readdirSync(path.join(root, 'src/presentation/controllers'), { recursive: true }).filter(file => file.endsWith('.ts'));
+  const controllers = fs.readdirSync(path.join(root, 'src/presentation/controllers'), { recursive: true }).filter(file => file.endsWith('.ts') && !file.endsWith('.spec.ts'));
   assert.equal(controllers.length, Object.keys(expected).filter(file => file.includes('/controllers/')).length, 'Cambió el inventario de controladores');
   console.log(`Contratos HTTP verificados: ${controllers.length} controladores y ${Object.keys(expected).length - controllers.length} archivos de DTO.`);
 }

@@ -397,16 +397,28 @@ export class AutodeskApiService implements AutodeskApiPort {
   ): Promise<any> {
     return this.data_management.descargarItem(accessToken, projectId, itemId);
   }
-  descargarItemPorVersion(
+  obtenerUrlDescarga(
     accessToken: string,
     projectId: string,
-    versionId: string,
-  ): Promise<any> {
-    return this.data_management.descargarItemPorVersion(
+    itemId: string,
+    versionId?: string,
+  ): Promise<{ url: string; fileName: string; storageId: string }> {
+    return this.data_management.obtenerUrlDescarga(
       accessToken,
       projectId,
+      itemId,
       versionId,
     );
+  }
+  abrirDescarga(
+    url: string,
+    signal?: AbortSignal,
+  ): Promise<{
+    contenido: NodeJS.ReadableStream;
+    tamano?: string;
+    codificacion?: string;
+  }> {
+    return this.data_management.abrirDescarga(url, signal);
   }
   obtenerStorageUrl(
     accessToken: string,

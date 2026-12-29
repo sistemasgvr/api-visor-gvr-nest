@@ -4,6 +4,8 @@ const { builtinModules } = require('node:module');
 const ts = require('typescript');
 const root = path.resolve(__dirname, '..');
 const builtins = new Set(builtinModules.flatMap(name => [name, 'node:' + name]));
+// Polyfill puro de un estándar de JavaScript: sin E/S ni framework. Solo se admite en este archivo.
+const externalAllowed = new Map([['src/domain/utils/lima-date.util.ts', new Set(['temporal-polyfill'])]]);
 const violations = [];
 let inspected = 0;
 for (const layer of ['domain', 'application']) {
@@ -16,7 +18,7 @@ for (const layer of ['domain', 'application']) {
       let destination;
       if (specifier.startsWith('.')) destination = path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier));
       else if (specifier.startsWith('src/')) destination = specifier;
-      const allowed = destination ? destination.startsWith('src/' + layer + '/') || layer === 'application' && destination.startsWith('src/domain/') : builtins.has(specifier);
+      const allowed = destination ? destination.startsWith('src/' + layer + '/') || layer === 'application' && destination.startsWith('src/domain/') : builtins.has(specifier) || externalAllowed.get(file)?.has(specifier);
       if (!allowed) violations.push(`${file}:${source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1}: ${specifier}`);
     }
     function visit(node) {
