@@ -38,6 +38,8 @@ import type {
   ListarActividadesValidacionParams,
   ListarActividadesValidacionResult,
   DiaValidacionProyecto,
+  ActividadDiaValidacion,
+  CoordinadorValidacion,
   ListarActividadesObservadasSubsanarParams,
   ListarActividadesObservadasSubsanarResult,
   ListarValorizacionParams,
@@ -568,6 +570,7 @@ export class ControlOperativoRepository implements IControlOperativoRepository {
       esAdmin,
       idTrabajadorFiltro,
       idProyectoFiltro,
+      idCoordinadorFiltro,
       idEstadoActividadFiltro,
       limit = 50,
       offset = 0,
@@ -592,15 +595,17 @@ export class ControlOperativoRepository implements IControlOperativoRepository {
           limit,
           offset,
           fecha ?? null,
+          idCoordinadorFiltro ?? null,
         ],
       ),
       this.databaseFunctionService.callFunction<{
-        con_contarvencidasvalidacion?: number;
-      }>('con_ContarVencidasValidacion', [
+        con_contarvencidasvalidacionv2?: number;
+      }>('con_ContarVencidasValidacionV2', [
         idTrabajadorSesion,
         esAdmin,
         idTrabajadorFiltro ?? null,
         idProyectoFiltro ?? null,
+        idCoordinadorFiltro ?? null,
       ]),
     ]);
 
@@ -647,6 +652,26 @@ export class ControlOperativoRepository implements IControlOperativoRepository {
     return this.databaseFunctionService.callFunction<DiaValidacionProyecto>(
       'con_ListarDiasValidacionProyecto',
       [idTrabajadorSesion, esAdmin, idProyecto],
+    );
+  }
+
+  async listarActividadesDiaValidacion(
+    idTrabajadorSesion: number,
+    esAdmin: boolean,
+    idActividad: number,
+  ): Promise<ActividadDiaValidacion[]> {
+    return this.databaseFunctionService.callFunction<ActividadDiaValidacion>(
+      'con_ListarActividadesDiaValidacion',
+      [idTrabajadorSesion, esAdmin, idActividad],
+    );
+  }
+
+  async listarCoordinadoresValidacion(
+    idTrabajadorSesion: number,
+  ): Promise<CoordinadorValidacion[]> {
+    return this.databaseFunctionService.callFunction<CoordinadorValidacion>(
+      'con_ListarCoordinadoresValidacion',
+      [idTrabajadorSesion],
     );
   }
 

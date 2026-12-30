@@ -279,6 +279,8 @@ import { ExportarActividadesJornadasWordUseCase } from '../application/use-cases
 import { ListarActividadesObservadasSubsanarUseCase } from '../application/use-cases/control-operativo/listar-actividades-observadas-subsanar.use-case';
 import { ListarActividadesValidacionUseCase } from '../application/use-cases/control-operativo/listar-actividades-validacion.use-case';
 import { ListarDiasValidacionProyectoUseCase } from '../application/use-cases/control-operativo/listar-dias-validacion-proyecto.use-case';
+import { ListarCoordinadoresValidacionUseCase } from '../application/use-cases/control-operativo/listar-coordinadores-validacion.use-case';
+import { ListarActividadesDiaValidacionUseCase } from '../application/use-cases/control-operativo/listar-actividades-dia-validacion.use-case';
 import { ListarActividadesUseCase } from '../application/use-cases/control-operativo/listar-actividades.use-case';
 import { ListarDesempenoUseCase } from '../application/use-cases/control-operativo/listar-desempeno.use-case';
 import { ListarJornadasTrabajadorUseCase } from '../application/use-cases/control-operativo/listar-jornadas-trabajador.use-case';
@@ -772,6 +774,8 @@ const dependencies = new Map<Type<any>, InjectionToken[]>([
   [ListarActividadesObservadasSubsanarUseCase, [CONTROL_OPERATIVO_REPOSITORY]],
   [ListarActividadesValidacionUseCase, [CONTROL_OPERATIVO_REPOSITORY]],
   [ListarDiasValidacionProyectoUseCase, [CONTROL_OPERATIVO_REPOSITORY]],
+  [ListarCoordinadoresValidacionUseCase, [CONTROL_OPERATIVO_REPOSITORY]],
+  [ListarActividadesDiaValidacionUseCase, [CONTROL_OPERATIVO_REPOSITORY]],
   [ListarActividadesUseCase, [CONTROL_OPERATIVO_REPOSITORY]],
   [ListarDesempenoUseCase, [CONTROL_OPERATIVO_REPOSITORY]],
   [ListarJornadasTrabajadorUseCase, [CONTROL_OPERATIVO_REPOSITORY]],

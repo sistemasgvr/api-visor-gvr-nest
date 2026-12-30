@@ -39626,6 +39626,15 @@
           },
           "required": false,
           "source": "@Query('fecha') fecha?: string"
+        },
+        {
+          "kind": "Query",
+          "name": "idCoordinador",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "source": "@Query('idCoordinador') idCoordinador?: string"
         }
       ],
       "file": false,
@@ -39642,6 +39651,54 @@
       "source": "src/presentation/controllers/control-operativo.controller.ts",
       "summary": "Actividades para la pestaña Validación",
       "description": "Alcance según jerarquía del usuario (excluye propias). Con validacion.ver «todos», todas."
+    },
+    "ControlOperativoController_listarCoordinadoresValidacion": {
+      "controller": "ControlOperativoController",
+      "method": "listarCoordinadoresValidacion",
+      "verb": "get",
+      "status": 200,
+      "response": {
+        "type": "object",
+        "required": [
+          "data",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoordinadorValidacion"
+            }
+          },
+          "message": {
+            "type": "string",
+            "example": "Coordinadores de validación listados exitosamente"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              200
+            ],
+            "example": 200
+          }
+        }
+      },
+      "params": [],
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": true,
+      "contextual": false,
+      "permission": [
+        {
+          "mode": "RequireScopedPermission",
+          "codes": "control_operativo.validacion.ver"
+        }
+      ],
+      "source": "src/presentation/controllers/control-operativo.controller.ts",
+      "summary": "Coordinadores con pendientes de validación",
+      "description": "Solo con validacion.ver “todos”."
     },
     "ControlOperativoController_listarDiasValidacionProyecto": {
       "controller": "ControlOperativoController",
@@ -39700,6 +39757,64 @@
       "source": "src/presentation/controllers/control-operativo.controller.ts",
       "summary": "Días con actividades de un proyecto en Validación",
       "description": "Mismo alcance que actividades-validacion. Devuelve total y por aprobar de cada día."
+    },
+    "ControlOperativoController_listarActividadesDiaValidacion": {
+      "controller": "ControlOperativoController",
+      "method": "listarActividadesDiaValidacion",
+      "verb": "get",
+      "status": 200,
+      "response": {
+        "type": "object",
+        "required": [
+          "data",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActividadDiaValidacion"
+            }
+          },
+          "message": {
+            "type": "string",
+            "example": "Actividades del día listadas exitosamente"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              200
+            ],
+            "example": 200
+          }
+        }
+      },
+      "params": [
+        {
+          "kind": "Param",
+          "name": "idActividad",
+          "schema": {
+            "type": "number"
+          },
+          "required": true,
+          "source": "@Param('idActividad', ParseIntPipe) idActividad: number"
+        }
+      ],
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": true,
+      "contextual": false,
+      "permission": [
+        {
+          "mode": "RequireScopedPermission",
+          "codes": "control_operativo.validacion.ver"
+        }
+      ],
+      "source": "src/presentation/controllers/control-operativo.controller.ts",
+      "summary": "Actividades del mismo día que la actividad por validar",
+      "description": "Explica el total de horas del día. Vacío si el usuario no puede validar la actividad."
     },
     "ControlOperativoController_listarActividadesObservadasSubsanar": {
       "controller": "ControlOperativoController",
@@ -52767,6 +52882,16 @@
           "type": "string",
           "nullable": true
         },
+        "nombrecoordinador": {
+          "type": "string",
+          "nullable": true,
+          "description": "Coordinador asignado a la actividad."
+        },
+        "nombreaprobador": {
+          "type": "string",
+          "nullable": true,
+          "description": "Quien la aprobó; null si no está aprobada o no quedó registrado."
+        },
         "id": {
           "type": "number"
         },
@@ -52869,6 +52994,30 @@
         "estadoactividad"
       ]
     },
+    "CoordinadorValidacion": {
+      "type": "object",
+      "properties": {
+        "idcoordinador": {
+          "type": "number"
+        },
+        "nombrecoordinador": {
+          "type": "string"
+        },
+        "poraprobar": {
+          "type": "number"
+        },
+        "vencidas": {
+          "type": "number",
+          "description": "Por aprobar con más de 7 días desde la jornada."
+        }
+      },
+      "required": [
+        "idcoordinador",
+        "nombrecoordinador",
+        "poraprobar",
+        "vencidas"
+      ]
+    },
     "DiaValidacionProyecto": {
       "type": "object",
       "properties": {
@@ -52888,6 +53037,49 @@
         "diajornada",
         "total",
         "poraprobar"
+      ]
+    },
+    "ActividadDiaValidacion": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "nombreactividad": {
+          "type": "string"
+        },
+        "nombreproyecto": {
+          "type": "string",
+          "nullable": true
+        },
+        "nombrecoordinador": {
+          "type": "string",
+          "nullable": true
+        },
+        "nombreaprobador": {
+          "type": "string",
+          "nullable": true
+        },
+        "horasdedicadas": {
+          "type": "number"
+        },
+        "idestadoactividad": {
+          "type": "number"
+        },
+        "estadoactividad": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "id",
+        "nombreactividad",
+        "nombreproyecto",
+        "nombrecoordinador",
+        "nombreaprobador",
+        "horasdedicadas",
+        "idestadoactividad",
+        "estadoactividad"
       ]
     },
     "ListarActividadesObservadasSubsanarResult": {

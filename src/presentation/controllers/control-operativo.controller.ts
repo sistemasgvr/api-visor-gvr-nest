@@ -66,6 +66,8 @@ import { ActualizarActividadUseCase } from '../../application/use-cases/control-
 import { EliminarActividadUseCase } from '../../application/use-cases/control-operativo/eliminar-actividad.use-case';
 import { ListarActividadesValidacionUseCase } from '../../application/use-cases/control-operativo/listar-actividades-validacion.use-case';
 import { ListarDiasValidacionProyectoUseCase } from '../../application/use-cases/control-operativo/listar-dias-validacion-proyecto.use-case';
+import { ListarCoordinadoresValidacionUseCase } from '../../application/use-cases/control-operativo/listar-coordinadores-validacion.use-case';
+import { ListarActividadesDiaValidacionUseCase } from '../../application/use-cases/control-operativo/listar-actividades-dia-validacion.use-case';
 import { ListarActividadesObservadasSubsanarUseCase } from '../../application/use-cases/control-operativo/listar-actividades-observadas-subsanar.use-case';
 import { ListarValorizacionUseCase } from '../../application/use-cases/control-operativo/listar-valorizacion.use-case';
 import { ListarDesempenoUseCase } from '../../application/use-cases/control-operativo/listar-desempeno.use-case';
@@ -136,6 +138,8 @@ export class ControlOperativoController {
     private readonly eliminarActividadUseCase: EliminarActividadUseCase,
     private readonly listarActividadesValidacionUseCase: ListarActividadesValidacionUseCase,
     private readonly listarDiasValidacionProyectoUseCase: ListarDiasValidacionProyectoUseCase,
+    private readonly listarCoordinadoresValidacionUseCase: ListarCoordinadoresValidacionUseCase,
+    private readonly listarActividadesDiaValidacionUseCase: ListarActividadesDiaValidacionUseCase,
     private readonly listarActividadesObservadasSubsanarUseCase: ListarActividadesObservadasSubsanarUseCase,
     private readonly listarValorizacionUseCase: ListarValorizacionUseCase,
     private readonly listarDesempenoUseCase: ListarDesempenoUseCase,
@@ -953,6 +957,7 @@ export class ControlOperativoController {
     @Query('limit') limit?: string,
     @Query('offset') offset?: string,
     @Query('fecha') fecha?: string,
+    @Query('idCoordinador') idCoordinador?: string,
   ) {
     const userId = req.user?.sub ?? req.user?.id;
     if (userId == null) {
@@ -980,10 +985,43 @@ export class ControlOperativoController {
       offset:
         offset != null && offset !== '' ? parseInt(offset, 10) : undefined,
       fecha: fecha || undefined,
+      idCoordinadorFiltro:
+        idCoordinador != null && idCoordinador !== ''
+          ? parseInt(idCoordinador, 10)
+          : undefined,
     });
     return ApiResponseDto.success(
       result,
       'Actividades de validación listadas exitosamente',
+    );
+  }
+
+  /**
+   * Coordinadores con sus actividades por aprobar y vencidas (filtro del listado).
+   * GET /control-operativo/actividades-validacion/coordinadores
+   */
+  @ApiOperation({
+    summary: 'Coordinadores con pendientes de validación',
+    description: 'Solo con validacion.ver “todos”.',
+  })
+  @Get('actividades-validacion/coordinadores')
+  @UseGuards(JwtAuthGuard)
+  @RequireScopedPermission('control_operativo.validacion.ver')
+  async listarCoordinadoresValidacion(
+    @GrantedScope('control_operativo.validacion.ver')
+    alcance: AuthorizationScope,
+    @ActorId() actor: number,
+  ) {
+    if (alcance !== 'todos') {
+      throw new ForbiddenException(
+        'No tiene permiso para consultar las actividades de otros coordinadores',
+      );
+    }
+    const result =
+      await this.listarCoordinadoresValidacionUseCase.execute(actor);
+    return ApiResponseDto.success(
+      result,
+      'Coordinadores de validación listados exitosamente',
     );
   }
 
@@ -1013,6 +1051,35 @@ export class ControlOperativoController {
     return ApiResponseDto.success(
       result,
       'Días de validación listados exitosamente',
+    );
+  }
+
+  /**
+   * Actividades que el colaborador registró el mismo día, en cualquier proyecto.
+   * GET /control-operativo/actividades-validacion/123/dia
+   */
+  @ApiOperation({
+    summary: 'Actividades del mismo día que la actividad por validar',
+    description:
+      'Explica el total de horas del día. Vacío si el usuario no puede validar la actividad.',
+  })
+  @Get('actividades-validacion/:idActividad/dia')
+  @UseGuards(JwtAuthGuard)
+  @RequireScopedPermission('control_operativo.validacion.ver')
+  async listarActividadesDiaValidacion(
+    @GrantedScope('control_operativo.validacion.ver')
+    alcance: AuthorizationScope,
+    @ActorId() actor: number,
+    @Param('idActividad', ParseIntPipe) idActividad: number,
+  ) {
+    const result = await this.listarActividadesDiaValidacionUseCase.execute({
+      idUsuario: actor,
+      idActividad,
+      accesoTotal: alcance === 'todos',
+    });
+    return ApiResponseDto.success(
+      result,
+      'Actividades del día listadas exitosamente',
     );
   }
 

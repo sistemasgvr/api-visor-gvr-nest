@@ -135,6 +135,10 @@ export interface ActividadValidacionListItem extends ActividadListItem {
   /** Total registrado por el colaborador ese día, en cualquier proyecto, sin las rechazadas. */
   horasregistradasdia?: number | string | null;
   nombreferiado?: string | null;
+  /** Coordinador asignado a la actividad. */
+  nombrecoordinador?: string | null;
+  /** Quien la aprobó; null si no está aprobada o no quedó registrado. */
+  nombreaprobador?: string | null;
 }
 
 export interface ListarActividadesValidacionParams {
@@ -142,11 +146,34 @@ export interface ListarActividadesValidacionParams {
   esAdmin: boolean;
   idTrabajadorFiltro?: number | null;
   idProyectoFiltro?: number | null;
+  /** Solo con alcance total: actividades asignadas a ese coordinador. */
+  idCoordinadorFiltro?: number | null;
   idEstadoActividadFiltro?: number | null;
   limit?: number;
   offset?: number;
   /** YYYY-MM-DD: solo las actividades de ese día. */
   fecha?: string | null;
+}
+
+/** Coordinador con lo que tiene pendiente de validar. */
+export interface CoordinadorValidacion {
+  idcoordinador: number;
+  nombrecoordinador: string;
+  poraprobar: number;
+  /** Por aprobar con más de 7 días desde la jornada. */
+  vencidas: number;
+}
+
+/** Actividad que el colaborador registró el mismo día que la que se está validando. */
+export interface ActividadDiaValidacion {
+  id: number;
+  nombreactividad: string;
+  nombreproyecto: string | null;
+  nombrecoordinador: string | null;
+  nombreaprobador: string | null;
+  horasdedicadas: number;
+  idestadoactividad: number;
+  estadoactividad: string | null;
 }
 
 /** Un día con actividades del proyecto en validación. */
@@ -744,6 +771,14 @@ export interface IControlOperativoRepository {
     esAdmin: boolean,
     idProyecto: number,
   ): Promise<DiaValidacionProyecto[]>;
+  listarActividadesDiaValidacion(
+    idTrabajadorSesion: number,
+    esAdmin: boolean,
+    idActividad: number,
+  ): Promise<ActividadDiaValidacion[]>;
+  listarCoordinadoresValidacion(
+    idTrabajadorSesion: number,
+  ): Promise<CoordinadorValidacion[]>;
   listarActividadesObservadasSubsanar(
     params: ListarActividadesObservadasSubsanarParams,
   ): Promise<ListarActividadesObservadasSubsanarResult>;

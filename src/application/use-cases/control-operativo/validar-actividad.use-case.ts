@@ -41,6 +41,15 @@ export class ValidarActividadUseCase {
     if (idCoordinadorRevisor == null) {
       return null;
     }
+    // Ver todas las actividades no permite validarlas: solo valida su coordinador.
+    const actividad = await this.controlOperativoRepository.obtenerActividad(
+      input.idActividad,
+    );
+    if (Number(actividad?.idcoordinador) !== Number(idCoordinadorRevisor)) {
+      throw new ForbiddenError(
+        'Solo el coordinador de la actividad puede validarla',
+      );
+    }
     const puede = await this.controlOperativoRepository.puedeValidarActividad(
       input.idActividad,
       idCoordinadorRevisor,

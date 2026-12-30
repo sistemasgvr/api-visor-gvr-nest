@@ -7,6 +7,8 @@ export interface ListarActividadesValidacionInput {
   idUsuario: number;
   idTrabajadorFiltro?: number | null;
   idProyectoFiltro?: number | null;
+  /** Se ignora sin acceso total. */
+  idCoordinadorFiltro?: number | null;
   idEstadoActividadFiltro?: number | null;
   limit?: number;
   offset?: number;
@@ -44,6 +46,7 @@ export class ListarActividadesValidacionUseCase {
       esAdmin,
       idTrabajadorFiltro: input.idTrabajadorFiltro ?? null,
       idProyectoFiltro: input.idProyectoFiltro ?? null,
+      idCoordinadorFiltro: esAdmin ? (input.idCoordinadorFiltro ?? null) : null,
       idEstadoActividadFiltro: input.idEstadoActividadFiltro ?? null,
       limit: input.limit ?? 50,
       offset: input.offset ?? 0,
