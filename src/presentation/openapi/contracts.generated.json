@@ -39617,6 +39617,15 @@
           },
           "required": false,
           "source": "@Query('offset') offset?: string"
+        },
+        {
+          "kind": "Query",
+          "name": "fecha",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "source": "@Query('fecha') fecha?: string"
         }
       ],
       "file": false,
@@ -39633,6 +39642,64 @@
       "source": "src/presentation/controllers/control-operativo.controller.ts",
       "summary": "Actividades para la pestaña Validación",
       "description": "Alcance según jerarquía del usuario (excluye propias). Con validacion.ver «todos», todas."
+    },
+    "ControlOperativoController_listarDiasValidacionProyecto": {
+      "controller": "ControlOperativoController",
+      "method": "listarDiasValidacionProyecto",
+      "verb": "get",
+      "status": 200,
+      "response": {
+        "type": "object",
+        "required": [
+          "data",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiaValidacionProyecto"
+            }
+          },
+          "message": {
+            "type": "string",
+            "example": "Días de validación listados exitosamente"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              200
+            ],
+            "example": 200
+          }
+        }
+      },
+      "params": [
+        {
+          "kind": "Query",
+          "name": "idProyecto",
+          "schema": {
+            "type": "number"
+          },
+          "required": true,
+          "source": "@Query('idProyecto', ParseIntPipe) idProyecto: number"
+        }
+      ],
+      "file": false,
+      "fileField": "file",
+      "filesMultiple": false,
+      "auth": true,
+      "contextual": false,
+      "permission": [
+        {
+          "mode": "RequireScopedPermission",
+          "codes": "control_operativo.validacion.ver"
+        }
+      ],
+      "source": "src/presentation/controllers/control-operativo.controller.ts",
+      "summary": "Días con actividades de un proyecto en Validación",
+      "description": "Mismo alcance que actividades-validacion. Devuelve total y por aprobar de cada día."
     },
     "ControlOperativoController_listarActividadesObservadasSubsanar": {
       "controller": "ControlOperativoController",
@@ -52668,6 +52735,38 @@
           "type": "string",
           "nullable": true
         },
+        "corregida": {
+          "type": "boolean",
+          "description": "Por aprobar otra vez, después de que el colaborador corrigió una observación."
+        },
+        "horascalendario": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "nullable": true,
+          "description": "Horas laborables del día según el calendario del colaborador; null sin calendario."
+        },
+        "horasregistradasdia": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "nullable": true,
+          "description": "Total registrado por el colaborador ese día, en cualquier proyecto, sin las rechazadas."
+        },
+        "nombreferiado": {
+          "type": "string",
+          "nullable": true
+        },
         "id": {
           "type": "number"
         },
@@ -52768,6 +52867,27 @@
         "linkevidencia",
         "idestadoactividad",
         "estadoactividad"
+      ]
+    },
+    "DiaValidacionProyecto": {
+      "type": "object",
+      "properties": {
+        "diajornada": {
+          "type": "string",
+          "nullable": true,
+          "description": "YYYY-MM-DD; null si la jornada no está vigente."
+        },
+        "total": {
+          "type": "number"
+        },
+        "poraprobar": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "diajornada",
+        "total",
+        "poraprobar"
       ]
     },
     "ListarActividadesObservadasSubsanarResult": {

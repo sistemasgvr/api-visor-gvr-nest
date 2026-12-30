@@ -37,6 +37,7 @@ import type {
   ProyectoAccesoTrabajador,
   ListarActividadesValidacionParams,
   ListarActividadesValidacionResult,
+  DiaValidacionProyecto,
   ListarActividadesObservadasSubsanarParams,
   ListarActividadesObservadasSubsanarResult,
   ListarValorizacionParams,
@@ -570,6 +571,7 @@ export class ControlOperativoRepository implements IControlOperativoRepository {
       idEstadoActividadFiltro,
       limit = 50,
       offset = 0,
+      fecha,
     } = params;
     type Row = ActividadValidacionListItem & {
       total_count?: number;
@@ -580,7 +582,7 @@ export class ControlOperativoRepository implements IControlOperativoRepository {
     // Ejecutar en paralelo: listado paginado + conteo de vencidas (todas las páginas)
     const [result, vencidasRows] = await Promise.all([
       this.databaseFunctionService.callFunction<Row>(
-        'con_ListarActividadesValidacion',
+        'con_ListarActividadesValidacionV2',
         [
           idTrabajadorSesion,
           esAdmin,
@@ -589,6 +591,7 @@ export class ControlOperativoRepository implements IControlOperativoRepository {
           idEstadoActividadFiltro ?? null,
           limit,
           offset,
+          fecha ?? null,
         ],
       ),
       this.databaseFunctionService.callFunction<{
@@ -634,6 +637,17 @@ export class ControlOperativoRepository implements IControlOperativoRepository {
       }),
     );
     return { data, totalCount, totalHoras, countPorAprobar, countVencidas };
+  }
+
+  async listarDiasValidacionProyecto(
+    idTrabajadorSesion: number,
+    esAdmin: boolean,
+    idProyecto: number,
+  ): Promise<DiaValidacionProyecto[]> {
+    return this.databaseFunctionService.callFunction<DiaValidacionProyecto>(
+      'con_ListarDiasValidacionProyecto',
+      [idTrabajadorSesion, esAdmin, idProyecto],
+    );
   }
 
   async listarActividadesObservadasSubsanar(

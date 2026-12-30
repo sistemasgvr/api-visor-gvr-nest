@@ -128,6 +128,13 @@ export interface ActividadListItem {
 /** Item de actividad para listado Validación (incluye nombre del modelador/trabajador). */
 export interface ActividadValidacionListItem extends ActividadListItem {
   nombretrabajador: string | null;
+  /** Por aprobar otra vez, después de que el colaborador corrigió una observación. */
+  corregida?: boolean;
+  /** Horas laborables del día según el calendario del colaborador; null sin calendario. */
+  horascalendario?: number | string | null;
+  /** Total registrado por el colaborador ese día, en cualquier proyecto, sin las rechazadas. */
+  horasregistradasdia?: number | string | null;
+  nombreferiado?: string | null;
 }
 
 export interface ListarActividadesValidacionParams {
@@ -138,6 +145,16 @@ export interface ListarActividadesValidacionParams {
   idEstadoActividadFiltro?: number | null;
   limit?: number;
   offset?: number;
+  /** YYYY-MM-DD: solo las actividades de ese día. */
+  fecha?: string | null;
+}
+
+/** Un día con actividades del proyecto en validación. */
+export interface DiaValidacionProyecto {
+  /** YYYY-MM-DD; null si la jornada no está vigente. */
+  diajornada: string | null;
+  total: number;
+  poraprobar: number;
 }
 
 export interface ListarActividadesValidacionResult {
@@ -722,6 +739,11 @@ export interface IControlOperativoRepository {
   listarActividadesValidacion(
     params: ListarActividadesValidacionParams,
   ): Promise<ListarActividadesValidacionResult>;
+  listarDiasValidacionProyecto(
+    idTrabajadorSesion: number,
+    esAdmin: boolean,
+    idProyecto: number,
+  ): Promise<DiaValidacionProyecto[]>;
   listarActividadesObservadasSubsanar(
     params: ListarActividadesObservadasSubsanarParams,
   ): Promise<ListarActividadesObservadasSubsanarResult>;

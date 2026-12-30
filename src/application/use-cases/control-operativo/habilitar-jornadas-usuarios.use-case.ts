@@ -36,7 +36,7 @@ export class HabilitarJornadasUsuariosUseCase {
       params.idTrabajadores.length === 0 ||
       !params.idTrabajadores.every(esEnteroPositivoPostgres)
     ) {
-      throw new InvalidInputError('Seleccione al menos un trabajador válido');
+      throw new InvalidInputError('Seleccione al menos un colaborador válido');
     }
     if (
       !esFechaCalendario(params.fechaInicio) ||

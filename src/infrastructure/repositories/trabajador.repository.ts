@@ -60,7 +60,7 @@ export class TrabajadorRepository implements ITrabajadorRepository {
           : 1;
 
     const result = await this.databaseFunctionService.callFunction<any>(
-      'tra_ListarTrabajadores',
+      'tra_ListarTrabajadoresV2',
       [idUsuario, idEmpresa, busqueda, limit, offset, idRol, estadoParam],
     );
 

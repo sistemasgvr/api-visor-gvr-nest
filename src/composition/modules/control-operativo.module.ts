@@ -14,6 +14,7 @@ import { ExportarActividadesJornadasWordMasivoUseCase } from '../../application/
 import { ExportarActividadesJornadasWordUseCase } from '../../application/use-cases/control-operativo/exportar-actividades-jornadas-word.use-case';
 import { ListarActividadesObservadasSubsanarUseCase } from '../../application/use-cases/control-operativo/listar-actividades-observadas-subsanar.use-case';
 import { ListarActividadesValidacionUseCase } from '../../application/use-cases/control-operativo/listar-actividades-validacion.use-case';
+import { ListarDiasValidacionProyectoUseCase } from '../../application/use-cases/control-operativo/listar-dias-validacion-proyecto.use-case';
 import { ListarActividadesUseCase } from '../../application/use-cases/control-operativo/listar-actividades.use-case';
 import { ListarDesempenoUseCase } from '../../application/use-cases/control-operativo/listar-desempeno.use-case';
 import { ListarJornadasTrabajadorUseCase } from '../../application/use-cases/control-operativo/listar-jornadas-trabajador.use-case';
@@ -86,6 +87,7 @@ import { ProyectoModule } from './proyecto.module';
     applicationProvider(ActualizarActividadUseCase),
     applicationProvider(EliminarActividadUseCase),
     applicationProvider(ListarActividadesValidacionUseCase),
+    applicationProvider(ListarDiasValidacionProyectoUseCase),
     applicationProvider(ListarActividadesObservadasSubsanarUseCase),
     applicationProvider(ListarValorizacionUseCase),
     applicationProvider(ListarDesempenoUseCase),

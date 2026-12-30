@@ -65,6 +65,7 @@ import { ListarObservacionesActividadUseCase } from '../../application/use-cases
 import { ActualizarActividadUseCase } from '../../application/use-cases/control-operativo/actualizar-actividad.use-case';
 import { EliminarActividadUseCase } from '../../application/use-cases/control-operativo/eliminar-actividad.use-case';
 import { ListarActividadesValidacionUseCase } from '../../application/use-cases/control-operativo/listar-actividades-validacion.use-case';
+import { ListarDiasValidacionProyectoUseCase } from '../../application/use-cases/control-operativo/listar-dias-validacion-proyecto.use-case';
 import { ListarActividadesObservadasSubsanarUseCase } from '../../application/use-cases/control-operativo/listar-actividades-observadas-subsanar.use-case';
 import { ListarValorizacionUseCase } from '../../application/use-cases/control-operativo/listar-valorizacion.use-case';
 import { ListarDesempenoUseCase } from '../../application/use-cases/control-operativo/listar-desempeno.use-case';
@@ -134,6 +135,7 @@ export class ControlOperativoController {
     private readonly actualizarActividadUseCase: ActualizarActividadUseCase,
     private readonly eliminarActividadUseCase: EliminarActividadUseCase,
     private readonly listarActividadesValidacionUseCase: ListarActividadesValidacionUseCase,
+    private readonly listarDiasValidacionProyectoUseCase: ListarDiasValidacionProyectoUseCase,
     private readonly listarActividadesObservadasSubsanarUseCase: ListarActividadesObservadasSubsanarUseCase,
     private readonly listarValorizacionUseCase: ListarValorizacionUseCase,
     private readonly listarDesempenoUseCase: ListarDesempenoUseCase,
@@ -950,10 +952,14 @@ export class ControlOperativoController {
     @Query('idEstadoActividad') idEstadoActividad?: string,
     @Query('limit') limit?: string,
     @Query('offset') offset?: string,
+    @Query('fecha') fecha?: string,
   ) {
     const userId = req.user?.sub ?? req.user?.id;
     if (userId == null) {
       throw new UnauthorizedException('Usuario no identificado');
+    }
+    if (fecha && !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+      throw new BadRequestException('fecha debe tener el formato YYYY-MM-DD');
     }
     const result = await this.listarActividadesValidacionUseCase.execute({
       idUsuario: Number(userId),
@@ -973,10 +979,40 @@ export class ControlOperativoController {
       limit: limit != null && limit !== '' ? parseInt(limit, 10) : undefined,
       offset:
         offset != null && offset !== '' ? parseInt(offset, 10) : undefined,
+      fecha: fecha || undefined,
     });
     return ApiResponseDto.success(
       result,
       'Actividades de validación listadas exitosamente',
+    );
+  }
+
+  /**
+   * Días con actividades de un proyecto y cuántas quedan por aprobar (validación rápida).
+   * GET /control-operativo/actividades-validacion/dias?idProyecto=5
+   */
+  @ApiOperation({
+    summary: 'Días con actividades de un proyecto en Validación',
+    description:
+      'Mismo alcance que actividades-validacion. Devuelve total y por aprobar de cada día.',
+  })
+  @Get('actividades-validacion/dias')
+  @UseGuards(JwtAuthGuard)
+  @RequireScopedPermission('control_operativo.validacion.ver')
+  async listarDiasValidacionProyecto(
+    @GrantedScope('control_operativo.validacion.ver')
+    alcance: AuthorizationScope,
+    @ActorId() actor: number,
+    @Query('idProyecto', ParseIntPipe) idProyecto: number,
+  ) {
+    const result = await this.listarDiasValidacionProyectoUseCase.execute({
+      idUsuario: actor,
+      idProyecto,
+      accesoTotal: alcance === 'todos',
+    });
+    return ApiResponseDto.success(
+      result,
+      'Días de validación listados exitosamente',
     );
   }
 

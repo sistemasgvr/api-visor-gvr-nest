@@ -10,6 +10,8 @@ export interface ListarActividadesValidacionInput {
   idEstadoActividadFiltro?: number | null;
   limit?: number;
   offset?: number;
+  /** YYYY-MM-DD */
+  fecha?: string | null;
   /** `control_operativo.validacion.ver` con alcance «todos». */
   accesoTotal: boolean;
 }
@@ -45,6 +47,7 @@ export class ListarActividadesValidacionUseCase {
       idEstadoActividadFiltro: input.idEstadoActividadFiltro ?? null,
       limit: input.limit ?? 50,
       offset: input.offset ?? 0,
+      fecha: input.fecha ?? null,
     });
   }
 }
