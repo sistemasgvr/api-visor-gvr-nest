@@ -87,6 +87,12 @@ export interface DashboardTopTrabajadoresHorasMes {
   idTrabajador: number;
   nombreTrabajador: string;
   horasRegistradas: number;
+  idCalendario: number | null;
+  nombreCalendario: string | null;
+  /** Sin calendario asignado: se calcula con el más usado. */
+  calendarioReferencia: boolean;
+  /** Horas que corresponden al periodo según el calendario. */
+  horasLaborables: number | null;
 }
 export interface DashboardCantidadTrabajadoresConectadoSemana {
   /** Fecha del punto (YYYY-MM-DD); permite ordenar rangos que cruzan meses. */

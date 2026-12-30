@@ -139,7 +139,7 @@ export class DashboardRepository implements IDashboardRepository {
     rango?: DashboardRangoFechas,
   ): Promise<DashboardTopTrabajadoresHorasMes[]> {
     const result = await this.databaseFunctionService.callFunction<any>(
-      'dash_TopTrabajadoresHorasMesV2',
+      'dash_TopTrabajadoresHorasMesV3',
       parametrosRango(rango),
     );
     if (!Array.isArray(result)) return [];
@@ -149,6 +149,12 @@ export class DashboardRepository implements IDashboardRepository {
       idTrabajador: Number(row.idTrabajador),
       nombreTrabajador: row.nombreTrabajador,
       horasRegistradas: Number(row.horasRegistradas),
+      idCalendario:
+        row.idCalendario == null ? null : Number(row.idCalendario),
+      nombreCalendario: row.nombreCalendario ?? null,
+      calendarioReferencia: row.calendarioReferencia === true,
+      horasLaborables:
+        row.horasLaborables == null ? null : Number(row.horasLaborables),
     }));
   }
 

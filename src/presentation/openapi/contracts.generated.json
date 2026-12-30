@@ -55015,6 +55015,23 @@
         },
         "horasRegistradas": {
           "type": "number"
+        },
+        "idCalendario": {
+          "type": "number",
+          "nullable": true
+        },
+        "nombreCalendario": {
+          "type": "string",
+          "nullable": true
+        },
+        "calendarioReferencia": {
+          "type": "boolean",
+          "description": "Sin calendario asignado: se calcula con el más usado."
+        },
+        "horasLaborables": {
+          "type": "number",
+          "nullable": true,
+          "description": "Horas que corresponden al periodo según el calendario."
         }
       },
       "required": [
@@ -55022,7 +55039,11 @@
         "posicion",
         "idTrabajador",
         "nombreTrabajador",
-        "horasRegistradas"
+        "horasRegistradas",
+        "idCalendario",
+        "nombreCalendario",
+        "calendarioReferencia",
+        "horasLaborables"
       ]
     },
     "DashboardCantidadTrabajadoresConectadoSemana": {
