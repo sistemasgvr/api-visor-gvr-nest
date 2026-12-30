@@ -162,7 +162,7 @@ export function lineasObservacion(dia: DiaAsistencia): string[] {
   const sinMarcas =
     dia.turnos.length > 0 && sinIngreso.length === dia.turnos.length;
   if (sinMarcas) lineas.push('Sin marcas en el día');
-  const motivo = (m?: string | null) => (m ? `: «${m}»` : '');
+  const motivo = (m?: string | null) => (m ? `: “${m}”` : '');
   for (const e of eventos) {
     const turno = `T${e.turno ?? ''}`;
     switch (e.tipo) {
@@ -186,7 +186,7 @@ export function lineasObservacion(dia: DiaAsistencia): string[] {
         break;
       case 'extras':
         lineas.push(
-          `Extras autorizadas por ${e.por ?? '—'}: ${horasMinutos(e.minutos ?? 0)}${e.motivo ? ` «${e.motivo}»` : ''}`,
+          `Extras autorizadas por ${e.por ?? '—'}: ${horasMinutos(e.minutos ?? 0)}${e.motivo ? ` “${e.motivo}”` : ''}`,
         );
         break;
       case 'registro_manual':

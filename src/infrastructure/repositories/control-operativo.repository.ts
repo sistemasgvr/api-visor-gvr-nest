@@ -1200,7 +1200,6 @@ export class ControlOperativoRepository implements IControlOperativoRepository {
       idTrabajadores,
       idProyectos,
       idEstadosActividad,
-      horasMetaDia = 8,
     } = params;
     const dIni = queryDateOrNull(fechaInicio);
     const dFin = queryDateOrNull(fechaFin);
@@ -1217,17 +1216,11 @@ export class ControlOperativoRepository implements IControlOperativoRepository {
       idEstadosActividad != null && idEstadosActividad.length > 0
         ? idEstadosActividad
         : null;
-    const meta =
-      horasMetaDia != null &&
-      Number.isFinite(horasMetaDia) &&
-      Number(horasMetaDia) > 0
-        ? Number(horasMetaDia)
-        : 8;
 
     type Row = Record<string, unknown>;
     const rows = await this.databaseFunctionService.callFunction<Row>(
-      'con_ReporteHorasDedicadasRangoPorTrabajador',
-      [dIni, dFin, pTrab, pProy, pEst, meta],
+      'con_ReporteHorasDedicadasRangoPorTrabajadorV2',
+      [dIni, dFin, pTrab, pProy, pEst],
     );
 
     if (!rows?.length) {
@@ -1244,6 +1237,8 @@ export class ControlOperativoRepository implements IControlOperativoRepository {
     const data: ReporteHorasTrabajadorRangoItem[] = rows.map((row) => {
       const r = row as Record<string, unknown>;
       const num = (k: string) => Number(r[k] ?? 0);
+      const numOrNull = (k: string): number | null =>
+        r[k] != null ? Number(r[k]) : null;
       const str = (k: string): string | null =>
         r[k] != null && String(r[k]).trim() !== '' ? String(r[k]).trim() : null;
       return {
@@ -1257,18 +1252,12 @@ export class ControlOperativoRepository implements IControlOperativoRepository {
         cantidadActividades: Number(
           r['cantidad_actividades'] ?? r['cantidadActividades'] ?? 0,
         ),
-        diasCalendarioRango: Number(
-          r['dias_calendario_rango'] ?? r['diasCalendarioRango'] ?? 0,
-        ),
-        diasEquivalente: Number(
-          r['dias_equivalente'] ?? r['diasEquivalente'] ?? 0,
-        ),
-        textoResumen:
-          r['texto_resumen'] != null
-            ? String(r['texto_resumen'])
-            : r['textoResumen'] != null
-              ? String(r['textoResumen'])
-              : null,
+        idCalendario: numOrNull('idcalendario'),
+        nombreCalendario: str('nombrecalendario'),
+        calendarioReferencia: r['calendarioreferencia'] === true,
+        horasLaborables: numOrNull('horas_laborables'),
+        diasLaborables: numOrNull('dias_laborables'),
+        porcentajeCumplimiento: numOrNull('porcentaje_cumplimiento'),
       };
     });
 

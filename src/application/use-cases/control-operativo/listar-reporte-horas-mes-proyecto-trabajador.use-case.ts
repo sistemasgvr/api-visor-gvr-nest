@@ -29,7 +29,6 @@ export class ListarReporteHorasMesProyectoTrabajadorUseCase {
           input.proyectosPermitidos,
         ),
         idEstadosActividad: input.idEstadosActividad ?? null,
-        horasMetaDia: input.horasMetaDia,
       },
     );
   }

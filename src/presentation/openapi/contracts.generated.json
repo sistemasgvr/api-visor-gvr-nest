@@ -40461,15 +40461,6 @@
         },
         {
           "kind": "Query",
-          "name": "horasMetaDia",
-          "schema": {
-            "type": "string"
-          },
-          "required": false,
-          "source": "@Query('horasMetaDia') horasMetaDia?: string"
-        },
-        {
-          "kind": "Query",
           "name": "idTrabajadores",
           "schema": {
             "type": "string"
@@ -40509,7 +40500,7 @@
       ],
       "source": "src/presentation/controllers/control-operativo.controller.ts",
       "summary": "Reporte horas por rango (por colaborador)",
-      "description": "Totales por trabajador en el periodo; filtro opcional por proyectos/estados, según el alcance del permiso."
+      "description": "Totales por trabajador en el periodo y cumplimiento frente a las horas laborables de su calendario; filtro opcional por proyectos/estados, según el alcance del permiso."
     },
     "ControlOperativoController_listarObservacionesActividad": {
       "controller": "ControlOperativoController",
@@ -53275,15 +53266,31 @@
         "cantidadActividades": {
           "type": "number"
         },
-        "diasCalendarioRango": {
-          "type": "number"
+        "idCalendario": {
+          "type": "number",
+          "nullable": true
         },
-        "diasEquivalente": {
-          "type": "number"
-        },
-        "textoResumen": {
+        "nombreCalendario": {
           "type": "string",
           "nullable": true
+        },
+        "calendarioReferencia": {
+          "type": "boolean",
+          "description": "Sin calendario propio: las horas laborables usan el calendario más utilizado."
+        },
+        "horasLaborables": {
+          "type": "number",
+          "nullable": true,
+          "description": "Horas laborables del rango según el calendario del colaborador; `null` sin calendario."
+        },
+        "diasLaborables": {
+          "type": "number",
+          "nullable": true
+        },
+        "porcentajeCumplimiento": {
+          "type": "number",
+          "nullable": true,
+          "description": "Horas dedicadas sobre laborables; puede superar 100."
         }
       },
       "required": [
@@ -53293,9 +53300,12 @@
         "fechaFinPeriodo",
         "horasdedicadas",
         "cantidadActividades",
-        "diasCalendarioRango",
-        "diasEquivalente",
-        "textoResumen"
+        "idCalendario",
+        "nombreCalendario",
+        "calendarioReferencia",
+        "horasLaborables",
+        "diasLaborables",
+        "porcentajeCumplimiento"
       ]
     },
     "ObservacionActividad": {

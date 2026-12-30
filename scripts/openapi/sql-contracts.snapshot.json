@@ -4742,6 +4742,49 @@
         }
       }
     },
+    "con_ReporteHorasDedicadasRangoPorTrabajadorV2": {
+      "type": "object",
+      "properties": {
+        "idtrabajador": {
+          "type": "number"
+        },
+        "nombretrabajador": {
+          "type": "string"
+        },
+        "fecha_inicio_periodo": {
+          "type": "string",
+          "format": "date"
+        },
+        "fecha_fin_periodo": {
+          "type": "string",
+          "format": "date"
+        },
+        "horasdedicadas": {
+          "type": "number"
+        },
+        "cantidad_actividades": {
+          "type": "number"
+        },
+        "idcalendario": {
+          "type": "number"
+        },
+        "nombrecalendario": {
+          "type": "string"
+        },
+        "calendarioreferencia": {
+          "type": "boolean"
+        },
+        "horas_laborables": {
+          "type": "number"
+        },
+        "dias_laborables": {
+          "type": "number"
+        },
+        "porcentaje_cumplimiento": {
+          "type": "number"
+        }
+      }
+    },
     "con_ReporteHorasDedicadasRangoPorTrabajadorYProyecto": {
       "type": "object",
       "properties": {

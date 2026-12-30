@@ -1358,12 +1358,12 @@ export class ControlOperativoController {
 
   /**
    * Horas dedicadas agregadas por trabajador en un rango de fechas (todos los proyectos consolidados).
-   * GET /control-operativo/reporte-horas-mes-proyecto-trabajador?fechaInicio=...&fechaFin=...&horasMetaDia=8&...
+   * GET /control-operativo/reporte-horas-mes-proyecto-trabajador?fechaInicio=...&fechaFin=...&...
    */
   @ApiOperation({
     summary: 'Reporte horas por rango (por colaborador)',
     description:
-      'Totales por trabajador en el periodo; filtro opcional por proyectos/estados, según el alcance del permiso.',
+      'Totales por trabajador en el periodo y cumplimiento frente a las horas laborables de su calendario; filtro opcional por proyectos/estados, según el alcance del permiso.',
   })
   @Get('reporte-horas-mes-proyecto-trabajador')
   @UseGuards(JwtAuthGuard)
@@ -1372,7 +1372,6 @@ export class ControlOperativoController {
     @Req() req: Request & { user?: { id?: number; sub?: number } },
     @Query('fechaInicio') fechaInicio?: string,
     @Query('fechaFin') fechaFin?: string,
-    @Query('horasMetaDia') horasMetaDia?: string,
     @Query('idTrabajadores') idTrabajadores?: string,
     @Query('idProyectos') idProyectos?: string,
     @Query('idEstadosActividad') idEstadosActividad?: string,
@@ -1391,11 +1390,6 @@ export class ControlOperativoController {
         'fechaInicio no puede ser posterior a fechaFin',
       );
     }
-    const metaRaw =
-      horasMetaDia != null && horasMetaDia.trim() !== ''
-        ? parseFloat(horasMetaDia.trim().replace(',', '.'))
-        : 8;
-    const horasMeta = Number.isFinite(metaRaw) && metaRaw > 0 ? metaRaw : 8;
     const result =
       await this.listarReporteHorasMesProyectoTrabajadorUseCase.execute({
         idUsuario: Number(userId),
@@ -1404,7 +1398,6 @@ export class ControlOperativoController {
         idTrabajadores: this.parseIdsListQuery(idTrabajadores),
         idProyectos: this.parseIdsListQuery(idProyectos),
         idEstadosActividad: this.parseIdsListQuery(idEstadosActividad),
-        horasMetaDia: horasMeta,
         proyectosPermitidos: await this.access.proyectosPermitidos(
           Number(userId),
           'control_operativo.reportes.ver_horas_mes',

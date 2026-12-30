@@ -22,6 +22,74 @@ npm run start:dev
 
 La configuración se obtiene de `.env`; consultar `.env.example` para los nombres de variables.
 
+## Copiar producción a la base local (Docker)
+
+Reemplaza los datos de `gvr_produccion` en el contenedor existente `gvr-postgres-local` (`127.0.0.1:5434`). No crea contenedores y en producción solo lee. Ejecutar en PowerShell, en la misma ventana y en orden, con el backend local detenido.
+
+1. Indicar la conexión de producción (`postgresql://usuario:clave@host:puerto/base`). Queda solo en esta ventana; no guardarla en el repositorio.
+
+```powershell
+$env:PROD_URL = Read-Host "URL de producción"
+```
+
+2. Descargar el volcado en modo solo lectura (tarda unos minutos).
+
+```powershell
+docker exec -e PROD_URL -e PGOPTIONS="-c default_transaction_read_only=on" gvr-postgres-local sh -c 'pg_dump -Fc --no-owner --no-privileges -n public -f /tmp/gvr_prod.dump $PROD_URL'
+```
+
+3. Prepararlo para restaurar. Se omite `pg_attver`, una etiqueta interna de las columnas de producción que PostgreSQL estándar no reconoce; no contiene datos.
+
+```powershell
+docker exec gvr-postgres-local sh -c "echo 'DROP SCHEMA public;' > /tmp/gvr_prod.sql; pg_restore --no-owner --no-privileges -f - /tmp/gvr_prod.dump | sed '/ SET (pg_attver=[0-9]*);`$/d' >> /tmp/gvr_prod.sql"
+```
+
+4. Restaurar en una base provisional. La copia actual sigue intacta.
+
+```powershell
+docker exec gvr-postgres-local psql -U postgres -c "DROP DATABASE IF EXISTS gvr_produccion_nueva" -c "CREATE DATABASE gvr_produccion_nueva TEMPLATE template0"
+```
+
+```powershell
+docker exec gvr-postgres-local psql -U postgres -d gvr_produccion_nueva -q -v ON_ERROR_STOP=1 --single-transaction -o /dev/null -f /tmp/gvr_prod.sql
+```
+
+5. Comprobar la copia nueva: debe mostrar la última jornada de producción. Si el paso 4 dio error o esto falla, no continuar.
+
+```powershell
+docker exec gvr-postgres-local psql -U postgres -d gvr_produccion_nueva -c "SELECT count(*) AS jornadas, max(fechajornada) AS ultima FROM conjornada"
+```
+
+6. Sustituir la copia anterior. **Borra de forma definitiva los datos locales**; si la base está en uso, cerrar antes el backend y los clientes SQL.
+
+```powershell
+docker exec gvr-postgres-local psql -U postgres -v ON_ERROR_STOP=1 -c "DROP DATABASE IF EXISTS gvr_produccion" -c "ALTER DATABASE gvr_produccion_nueva RENAME TO gvr_produccion"
+```
+
+7. Limpiar los temporales, que contienen datos reales.
+
+```powershell
+docker exec gvr-postgres-local rm -f /tmp/gvr_prod.dump /tmp/gvr_prod.sql; Remove-Item Env:PROD_URL
+```
+
+Las funciones SQL que aún no estén en producción se pierden al reemplazar; volver a aplicarlas desde `api-visor-gvr-sql/schema/02-functions`:
+
+```powershell
+docker cp ..\api-visor-gvr-sql\schema\02-functions\control\NOMBRE.sql gvr-postgres-local:/tmp/funcion.sql
+```
+
+```powershell
+docker exec gvr-postgres-local psql -U postgres -d gvr_produccion -v ON_ERROR_STOP=1 -f /tmp/funcion.sql
+```
+
+Para que el backend use la copia, cambiar en `.env` y reiniciarlo. Desactivar el correo evita avisos a personas reales, porque la copia conserva sus direcciones:
+
+```dotenv
+DATABASE_URL=postgresql://postgres:CLAVE_LOCAL@127.0.0.1:5434/gvr_produccion
+DB_SSL=false
+MAIL_ENABLED=false
+```
+
 ## Verificaciones
 
 ```powershell

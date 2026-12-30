@@ -572,15 +572,13 @@ export interface ReporteGeneralResult {
   totalHoras: number;
 }
 
-/** Parámetros de `con_ReporteHorasDedicadasRangoPorTrabajador` (fechas YYYY-MM-DD). */
+/** Parámetros de `con_ReporteHorasDedicadasRangoPorTrabajadorV2` (fechas YYYY-MM-DD). */
 export interface ReporteHorasTrabajadorRangoParams {
   fechaInicio: string;
   fechaFin: string;
   idTrabajadores?: number[] | null;
   idProyectos?: number[] | null;
   idEstadosActividad?: number[] | null;
-  /** Meta horas por día para convertir a días equivalentes (default 8). */
-  horasMetaDia?: number;
 }
 
 /** Una fila agregada por trabajador en el rango (todos los proyectos consolidados). */
@@ -591,9 +589,15 @@ export interface ReporteHorasTrabajadorRangoItem {
   fechaFinPeriodo: string | null;
   horasdedicadas: number;
   cantidadActividades: number;
-  diasCalendarioRango: number;
-  diasEquivalente: number;
-  textoResumen: string | null;
+  idCalendario: number | null;
+  nombreCalendario: string | null;
+  /** Sin calendario propio: las horas laborables usan el calendario más utilizado. */
+  calendarioReferencia: boolean;
+  /** Horas laborables del rango según el calendario del colaborador; `null` sin calendario. */
+  horasLaborables: number | null;
+  diasLaborables: number | null;
+  /** Horas dedicadas sobre laborables; puede superar 100. */
+  porcentajeCumplimiento: number | null;
 }
 
 export interface ReporteHorasTrabajadorRangoResult {
@@ -602,11 +606,9 @@ export interface ReporteHorasTrabajadorRangoResult {
   totalHoras: number;
 }
 
-/** Detalle por colaborador y proyecto (misma ventana y filtros; sin meta diaria en SQL). */
-export type ReporteHorasTrabajadorRangoDetalleProyectoParams = Omit<
-  ReporteHorasTrabajadorRangoParams,
-  'horasMetaDia'
->;
+/** Detalle por colaborador y proyecto (misma ventana y filtros). */
+export type ReporteHorasTrabajadorRangoDetalleProyectoParams =
+  ReporteHorasTrabajadorRangoParams;
 
 export interface ReporteHorasRangoTrabajadorProyectoDetalleItem {
   idtrabajador: number;

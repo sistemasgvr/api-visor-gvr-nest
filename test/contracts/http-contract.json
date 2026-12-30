@@ -23,7 +23,7 @@
   "src/presentation/controllers/business-units.controller.ts": "a3406a7aa6ff4f141eb1dbb5ebe78e0356b14a60fa4201ff5f1911cce7507806",
   "src/presentation/controllers/collabora.controller.ts": "e388ca281ce25bf3110530280c39bd963ac92137fd17ba9398af398d16f63b74",
   "src/presentation/controllers/companies.controller.ts": "1e1f0824cf68626ff8d23540cdc203fce97527cc19ab828b6feb2db41306d54e",
-  "src/presentation/controllers/control-operativo.controller.ts": "c0e17d2fe79bcdc73e768d6bdedfc244f8acbb83a27ea30fd4640b631e02d7c3",
+  "src/presentation/controllers/control-operativo.controller.ts": "f68feec864ff6d8667c60040aa07333b6991898cbcf1abc2efaf0c428964aa74",
   "src/presentation/controllers/data-management-buckets.controller.ts": "83c3d261372e2227ab8b20eb9002dbf79e7b340267cf49765ca978951c73a22f",
   "src/presentation/controllers/data-management-folders.controller.ts": "22874157c2c73820299c5c1d4042405b50a0eb69623c16e3db8d8948a1c63900",
   "src/presentation/controllers/data-management-items.controller.ts": "b9a5dc0d18b7acac5f353f7d23443891cdc5ba3bc9ad5fabd6ccbf02b1769dd2",
