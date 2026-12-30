@@ -2,14 +2,15 @@ import { operationNotes } from './operation-notes';
 import './dto-registry.generated';
 import { z } from 'zod';
 import type { OpenAPIObject } from '@nestjs/swagger';
-import type {
-  OperationObject,
-  SchemaObject,
-  ReferenceObject,
-} from '@nestjs/swagger/dist/interfaces/open-api-spec.interface';
 import contracts from './contracts.generated.json';
 import { dtoDefinition, dtoSchemas } from '../validation/zod-dto';
 
+type ReferenceObject = { $ref: string };
+type OperationObject = NonNullable<OpenAPIObject['paths'][string]['get']>;
+type SchemaObject = Exclude<
+  NonNullable<NonNullable<OpenAPIObject['components']>['schemas']>[string],
+  ReferenceObject
+>;
 type JsonSchema = Record<string, any>;
 const humanize = (name: string) =>
   name.replace(/([a-z])([A-Z])/g, '$1 $2').replaceAll('_', ' ');

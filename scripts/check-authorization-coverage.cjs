@@ -1,6 +1,6 @@
 /* Gate de cobertura de todas las rutas HTTP: no usa BD ni ejecuta handlers. */
 require('reflect-metadata');
-require('ts-node/register/transpile-only');
+require('./cargar-ts.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { PATH_METADATA } = require('@nestjs/common/constants');

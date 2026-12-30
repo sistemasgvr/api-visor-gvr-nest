@@ -461,7 +461,7 @@ export class CollaboraController {
       let fileSize = 0;
       try {
         const headResponse = await axios.head(fileInfo.storageUrl);
-        fileSize = parseInt(headResponse.headers['content-length'] || '0', 10);
+        fileSize = Number(headResponse.headers['content-length']) || 0;
       } catch (error) {
         this.logger.warn(
           '[WOPI CheckFileInfo] No se pudo obtener tamaño del archivo',

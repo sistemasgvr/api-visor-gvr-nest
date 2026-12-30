@@ -1,10 +1,10 @@
 # Stage 1: Build (Alpine: imagen ligera; no se ejecuta Puppeteer aquí)
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /usr/src/app
 
 # Evita descargar Chrome en el build (no hace falta para compilar)
-ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
+ENV PUPPETEER_SKIP_DOWNLOAD=true
 
 COPY package*.json ./
 
@@ -18,7 +18,7 @@ COPY . .
 RUN npm run build
 
 # Stage 2: Production — Debian slim + Chromium del sistema (Puppeteer no funciona bien en Alpine/musl)
-FROM node:20-bookworm-slim
+FROM node:24-bookworm-slim
 
 WORKDIR /usr/src/app
 
@@ -48,13 +48,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Usar el Chromium del SO; no descargar el bundle de Puppeteer (incompatible o ausente en contenedor)
-ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
+ENV PUPPETEER_SKIP_DOWNLOAD=true
 ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
 
 COPY package*.json ./
 
 # Instalar solo dependencias de producción
-RUN npm ci --only=production
+RUN npm ci --omit=dev
 
 # Copiar el build desde el stage anterior
 COPY --from=builder /usr/src/app/dist ./dist

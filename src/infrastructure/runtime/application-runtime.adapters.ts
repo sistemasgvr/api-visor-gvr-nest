@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
-import archiver = require('archiver');
+import { ZipArchive } from 'archiver';
 import { finished } from 'node:stream/promises';
 import {
   ApplicationSettingsPort,
@@ -68,7 +68,7 @@ export class ArchiverZipArchive extends ZipArchivePort {
   async create(
     files: Array<{ name: string; buffer: Buffer }>,
   ): Promise<Buffer> {
-    const archive = archiver('zip', { zlib: { level: 6 } });
+    const archive = new ZipArchive({ zlib: { level: 6 } });
     const chunks: Buffer[] = [];
     archive.on('data', (chunk: Buffer) => chunks.push(chunk));
     for (const file of files) archive.append(file.buffer, { name: file.name });

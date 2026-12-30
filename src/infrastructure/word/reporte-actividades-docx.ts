@@ -35,6 +35,11 @@ const TEXTO_RESUMEN_LABORES_P1 =
 
 const MAX_EVIDENCIA_BYTES = 6_000_000;
 
+/** Evidencias que se descargan a la vez; más saturaría la conexión con el almacenamiento. */
+const DESCARGAS_SIMULTANEAS = 6;
+
+type VistaPreviaEvidencia = { buffer: Buffer; mime: 'png' | 'jpg' };
+
 export type ReporteActividadesPrimeraPaginaInput = {
   row: DatosReporteActividadesRow;
   fechaInicioYmd: string;
@@ -393,7 +398,8 @@ function sniffRasterImageMime(buf: Buffer): 'png' | 'jpg' | null {
 /** Descarga la URL; prioriza conversión sharp (p. ej. WebP → PNG/JPEG) para Word. */
 async function tryFetchRasterEvidence(
   url: string,
-): Promise<{ buffer: Buffer; mime: 'png' | 'jpg' } | null> {
+  alFallarTemporalmente?: () => void,
+): Promise<VistaPreviaEvidencia | null> {
   const u = url.trim();
   if (!u.startsWith('http://') && !u.startsWith('https://')) return null;
   try {
@@ -422,9 +428,60 @@ async function tryFetchRasterEvidence(
       return { buffer: buf, mime: 'png' };
     }
     return null;
-  } catch {
+  } catch (error) {
+    if (esFalloTemporal(error)) alFallarTemporalmente?.();
     return null;
   }
+}
+
+/** Cortes, esperas agotadas y saturación; no incluye enlaces inexistentes, sin permiso o muy pesados. */
+function esFalloTemporal(error: unknown): boolean {
+  if (!axios.isAxiosError(error)) return false;
+  const estado = error.response?.status;
+  if (estado != null) return estado === 408 || estado === 429 || estado >= 500;
+  return error.code !== 'ERR_BAD_RESPONSE';
+}
+
+function urlEvidencia(ev: { viewUrl?: string | null; url?: string | null }) {
+  return s(ev.viewUrl) || s(ev.url);
+}
+
+/**
+ * Descarga por adelantado las imágenes del informe, varias a la vez.
+ * Lo que falle por saturación o cortes se reintenta de una en una.
+ */
+async function descargarVistasPrevias(
+  actividades: ActividadInformeServicioLinea[],
+): Promise<Map<string, VistaPreviaEvidencia | null>> {
+  const urls = [
+    ...new Set(
+      actividades
+        .flatMap((a) => [
+          s(a.linkevidencia),
+          ...(a.evidencias ?? []).map(urlEvidencia),
+        ])
+        .filter((u) => u.startsWith('http://') || u.startsWith('https://')),
+    ),
+  ];
+  const vistas = new Map<string, VistaPreviaEvidencia | null>();
+  const pendientes: string[] = [];
+
+  let siguiente = 0;
+  const descargar = async (): Promise<void> => {
+    while (siguiente < urls.length) {
+      const url = urls[siguiente++];
+      vistas.set(
+        url,
+        await tryFetchRasterEvidence(url, () => pendientes.push(url)),
+      );
+    }
+  };
+  await Promise.all(Array.from({ length: DESCARGAS_SIMULTANEAS }, descargar));
+
+  for (const url of pendientes) {
+    vistas.set(url, await tryFetchRasterEvidence(url));
+  }
+  return vistas;
 }
 
 function evidenciaHyperlinkParagraph(
@@ -466,13 +523,14 @@ function evidenciaHyperlinkParagraph(
 async function appendEvidenciasForActividad(
   children: (Paragraph | Table)[],
   a: ActividadInformeServicioLinea,
+  vistasPrevias: Map<string, VistaPreviaEvidencia | null>,
 ): Promise<void> {
   const linkLegacy = s(a.linkevidencia);
   if (linkLegacy) {
     const isHttp =
       linkLegacy.startsWith('http://') || linkLegacy.startsWith('https://');
     if (isHttp) {
-      const img = await tryFetchRasterEvidence(linkLegacy);
+      const img = vistasPrevias.get(linkLegacy);
       if (img) {
         const t = await rasterBufferDocxDisplayTransformation(img.buffer);
         children.push(
@@ -556,11 +614,11 @@ async function appendEvidenciasForActividad(
   let ei = 0;
   for (const ev of evs) {
     ei += 1;
-    const href = s(ev.viewUrl) || s(ev.url);
+    const href = urlEvidencia(ev);
     const label = s(ev.nombreOriginal) || `Archivo ${ei}`;
 
     if (href) {
-      const preview = await tryFetchRasterEvidence(href);
+      const preview = vistasPrevias.get(href);
       if (preview) {
         const t = await rasterBufferDocxDisplayTransformation(preview.buffer);
         children.push(
@@ -665,6 +723,8 @@ async function appendDetalleActividades(
     return s(a.horainicio).localeCompare(s(b.horainicio));
   });
 
+  const vistasPrevias = await descargarVistasPrevias(ordenadas);
+
   let diaAnterior = '';
   /** Primera fila tras el párrafo introductorio de la sección (control de espacio vertical). */
   let primerEncabezadoDiaDelDocumento = true;
@@ -739,7 +799,7 @@ async function appendDetalleActividades(
       }),
     );
 
-    await appendEvidenciasForActividad(children, a);
+    await appendEvidenciasForActividad(children, a, vistasPrevias);
   }
 }
 

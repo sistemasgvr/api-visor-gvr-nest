@@ -1,7 +1,7 @@
 import type { ExportacionIncidenciasPort } from '../../application/ports/exportacion-incidencias.port';
 import { Injectable, Inject } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import archiver = require('archiver');
+import { ZipArchive } from 'archiver';
 import axios from 'axios';
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
@@ -494,7 +494,7 @@ export class ExportacionIncidenciasService implements ExportacionIncidenciasPort
           incidencias = this.extraerIncidencias(resultado);
         }
 
-        const archive = archiver('zip', { zlib: { level: 9 } });
+        const archive = new ZipArchive({ zlib: { level: 9 } });
         const chunks: Buffer[] = [];
 
         archive.on('data', (chunk) => chunks.push(chunk));

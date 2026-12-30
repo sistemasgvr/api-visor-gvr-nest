@@ -1,6 +1,6 @@
 // Inventario declarativo actual. Sólo reflexión: no inicia Nest ni consulta SQL/proveedores.
 require('reflect-metadata');
-require('ts-node/register/transpile-only');
+require('./cargar-ts.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { PATH_METADATA, METHOD_METADATA } = require('@nestjs/common/constants');
