@@ -52,19 +52,24 @@ export class CompletarSubidaChunkedUseCase {
 
     let existingItem: { id: string; attributes?: any } | null = null;
     try {
-      const contenido = await this.autodeskApiService.obtenerContenidoCarpeta(
-        token.tokenAcceso,
-        projectIdNorm,
-        dto.folderId,
-        { 'filter[type]': 'items' },
-      );
-      const items = (contenido?.data || []) as any[];
+      const contenido =
+        await this.autodeskApiService.obtenerContenidoCarpetaTodasLasPaginas(
+          token.tokenAcceso,
+          projectIdNorm,
+          dto.folderId,
+          { 'filter[type]': 'items' },
+        );
+      const items = contenido?.data || [];
+      const nombreDe = (i: any): string =>
+        (i.attributes?.displayName || i.attributes?.name || '').trim();
+      const buscado = dto.fileName.trim();
+      // ACC no distingue mayúsculas al comparar nombres; el idéntico tiene prioridad.
       existingItem =
+        items.find((i: any) => nombreDe(i) === buscado) ||
         items.find(
-          (i: any) =>
-            (i.attributes?.displayName || i.attributes?.name || '').trim() ===
-            dto.fileName.trim(),
-        ) || null;
+          (i: any) => nombreDe(i).toLowerCase() === buscado.toLowerCase(),
+        ) ||
+        null;
     } catch {
       // Ignorar para no bloquear la finalización.
     }

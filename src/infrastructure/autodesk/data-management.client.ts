@@ -2,6 +2,7 @@ import { UPLOAD_S3_HTTP_TIMEOUT_MS } from '../../config/upload.constants';
 import { translateAutodeskApiEnglishFragment } from './autodesk-error-i18n';
 import { AutodeskClientBase } from './autodesk-client.base';
 import { contentDispositionAdjunto } from '../http/content-disposition';
+import { reintentarLimite } from './reintentar-limite';
 
 export class AutodeskDataManagementClient extends AutodeskClientBase {
   async obtenerHubs(
@@ -728,12 +729,14 @@ export class AutodeskDataManagementClient extends AutodeskClientBase {
         data: folderData,
       };
 
-      const response = await this.httpClient.post<any>(url, body, {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          'Content-Type': 'application/vnd.api+json',
-        },
-      });
+      const response = await reintentarLimite(() =>
+        this.httpClient.post<any>(url, body, {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            'Content-Type': 'application/vnd.api+json',
+          },
+        }),
+      );
 
       return {
         data: response.data.data || null,
@@ -2100,13 +2103,15 @@ export class AutodeskDataManagementClient extends AutodeskClientBase {
         data: versionData,
       };
 
-      const response = await this.httpClient.post<any>(url, body, {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          Accept: 'application/json',
-          'Content-Type': 'application/vnd.api+json',
-        },
-      });
+      const response = await reintentarLimite(() =>
+        this.httpClient.post<any>(url, body, {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            Accept: 'application/json',
+            'Content-Type': 'application/vnd.api+json',
+          },
+        }),
+      );
 
       return {
         data: response.data.data || null,
@@ -3097,13 +3102,15 @@ export class AutodeskDataManagementClient extends AutodeskClientBase {
         },
       };
 
-      const response = await this.httpClient.post<any>(url, storageData, {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          Accept: 'application/json',
-          'Content-Type': 'application/vnd.api+json',
-        },
-      });
+      const response = await reintentarLimite(() =>
+        this.httpClient.post<any>(url, storageData, {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            Accept: 'application/json',
+            'Content-Type': 'application/vnd.api+json',
+          },
+        }),
+      );
 
       return {
         success: true,
@@ -3262,13 +3269,15 @@ export class AutodeskDataManagementClient extends AutodeskClientBase {
         'https://developer.api.autodesk.com';
       const url = `${baseUrl}/data/v1/projects/${encodeURIComponent(projectId)}/items`;
 
-      const response = await this.httpClient.post<any>(url, itemData, {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          Accept: 'application/json',
-          'Content-Type': 'application/vnd.api+json',
-        },
-      });
+      const response = await reintentarLimite(() =>
+        this.httpClient.post<any>(url, itemData, {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            Accept: 'application/json',
+            'Content-Type': 'application/vnd.api+json',
+          },
+        }),
+      );
 
       return {
         success: true,
